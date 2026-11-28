@@ -14,16 +14,18 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  async function loadFourthwall() {
-    const grid = document.getElementById("fw-grid");
-    if (!grid) return;
+  // Returns the slugs it showed, so a later grid can skip them.
+  async function loadFourthwall(grid, collection, max, exclude) {
+    if (!grid) return [];
+    const skip = exclude || [];
     try {
-      const url = `${FW_API}/collections/${FW_COLLECTION}/products`
-        + `?storefront_token=${encodeURIComponent(FW_TOKEN)}&currency=USD&size=${FW_MAX}`;
+      const url = `${FW_API}/collections/${encodeURIComponent(collection)}/products`
+        + `?storefront_token=${encodeURIComponent(FW_TOKEN)}&currency=USD&size=${max + skip.length}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      const products = (data && data.results) || [];
+      const products = ((data && data.results) || [])
+        .filter((p) => !skip.includes(p.slug)).slice(0, max);
 
       if (!products.length) {
         grid.innerHTML = `<p class="fw-error">Shop is stocking up — `
@@ -46,14 +48,23 @@
             <span class="fw-buy">Shop now</span>
           </a>`;
       }).join("");
+      return products.map((p) => p.slug);
     } catch (e) {
       console.error("Fourthwall load failed:", e);
       grid.innerHTML = `<p class="fw-error">Couldn't load the shop right now — `
         + `<a href="${FW_SHOP}" target="_blank" rel="noopener">visit the full store →</a></p>`;
+      return [];
     }
   }
 
-  function init() { loadFourthwall(); }
+  // Featured new drop first; the main grid then skips those products.
+  async function init() {
+    const smc = document.getElementById("fw-grid-smc");
+    const featured = smc
+      ? await loadFourthwall(smc, smc.dataset.fwCollection, Number(smc.dataset.fwMax) || 8)
+      : [];
+    loadFourthwall(document.getElementById("fw-grid"), FW_COLLECTION, FW_MAX, featured);
+  }
   if (document.readyState !== "loading") init();
   else document.addEventListener("DOMContentLoaded", init);
 })();
