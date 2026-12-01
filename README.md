@@ -10,6 +10,9 @@ Check Facebook, YouTube and TikTok against existing articles before adding conte
 
 This rule applies to ALL surfaces: homepage feed, featured carousel, portal lists and archives, site-wide search, article pages, sitemap and future imports. Register related video URLs in the owning article’s `relatedVideos` list; retain its embedded players. `content-links.js` maps original URLs and companion embeds to that article. The importer must recognize the same companions and URL aliases so they cannot reappear as separate articles. Redirect retired article URLs; exclude them from listings and sitemap.
 
+## One post, many platforms: "Available on" icons — the creator, November 28, 2026
+Updates the rule above: embed only ONE player (the article's main `videoUrl`). Put every other platform link and companion Short in `relatedVideos` (or `tiktokUrl`, `facebookUrl`, `instagramUrl`, `threadsUrl`). `scripts/build_article_pages.py` (`platform_row`) shows them as an "Available on" row of platform icons under the player whenever there are two or more links. Don't add extra embeds or a "Related social posts" list to the body. New GTA pieces also get a line in the pinned Start Here article (`tech-gta-6-launch-week-everything-xfd-covered`).
+
 ## Merch cards in articles
 Add `"merch": "physical-culture"` to an article in `articles.json` to show the XFD Physical Culture card just before its "Your turn" section. `scripts/build_article_pages.py` (the `MERCH` table) writes the card's text and shop button; `merch-promo.js` adds live product photos, one per design, from the matching Fourthwall collection. Use it only on articles that relate to the line (physical vs digital games and game ownership). To add another merch line, add an entry to `MERCH` with its Fourthwall collection handle.
 

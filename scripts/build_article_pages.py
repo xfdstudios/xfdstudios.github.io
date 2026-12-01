@@ -398,6 +398,47 @@ def with_merch(body: str, key: str | None) -> str:
     return body + "\n" + card
 
 
+PLATFORMS = [  # (url pattern, label, Font Awesome icon, css class)
+    (r"youtube\.com/shorts/", "YouTube Short", "fa-youtube", "youtube"),
+    (r"youtube\.com/|youtu\.be/", "YouTube", "fa-youtube", "youtube"),
+    (r"tiktok\.com/", "TikTok", "fa-tiktok", "tiktok"),
+    (r"facebook\.com/|fb\.watch/", "Facebook", "fa-facebook", "facebook"),
+    (r"instagram\.com/", "Instagram", "fa-instagram", "instagram"),
+    (r"threads\.(?:net|com)/", "Threads", "fa-threads", "threads"),
+]
+
+
+def platform_links(a: dict) -> list[tuple[str, str, str, str, str]]:
+    """Every platform where this post lives: (url, label, icon, css, tooltip), no repeats."""
+    items = [(a.get(k), "") for k in ("videoUrl", "tiktokUrl", "facebookUrl", "instagramUrl", "threadsUrl")]
+    for v in a.get("relatedVideos", []):
+        items.append((v, "") if isinstance(v, str) else (v.get("url"), v.get("title", "")))
+    out, seen = [], set()
+    for url, tip in items:
+        if not url or url in seen or not safe_href(url):
+            continue
+        seen.add(url)
+        for pattern, label, icon, css in PLATFORMS:
+            if re.search(pattern, url):
+                out.append((url, label, icon, css, tip or label))
+                break
+    return out
+
+
+def platform_row(a: dict) -> str:
+    """'Available on' icon row, shown when a post is on two or more platforms."""
+    links = platform_links(a)
+    if len(links) < 2:
+        return ""
+    chips = "".join(
+        f'          <a class="platform-chip {css}" href="{attr(url)}" target="_blank" rel="noopener" title="{attr(tip)}">'
+        f'<i class="fa-brands {icon}" aria-hidden="true"></i><span>{esc(label)}</span></a>\n'
+        for url, label, icon, css, tip in links)
+    return ('        <div class="article-platforms" id="article-platforms">\n'
+            '          <span class="article-platforms-label">Available on</span>\n'
+            f"{chips}        </div>\n")
+
+
 def main_content(a: dict, portal: tuple[str, str], video: dict | None) -> str:
     label, href = portal
     title = attr(a["title"])
@@ -447,6 +488,11 @@ def main_content(a: dict, portal: tuple[str, str], video: dict | None) -> str:
         )
     else:
         media = ""  # website-only article: no matching social post, so no outbound button
+    row = platform_row(a)
+    if row and not video:
+        media = row  # the icon row replaces the single "See it on…" button
+    elif row:
+        media += row
     body = with_merch(render_body(a.get("body") or a.get("summary") or ""), a.get("merch"))
     if a["id"] == "tech-gta-6-box-has-no-disc-212-gb-pre-load":
         # Trusted local presentation partial; never interpret article text as HTML.
