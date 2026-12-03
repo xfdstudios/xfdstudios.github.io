@@ -659,3 +659,37 @@ body[data-page="home"][data-world]:not([data-world="all"]) #shelves>:first-child
   #chips .chip.wtab i{font-size:16px}
 }
 #quick #dice{border-style:dashed}
+
+/* ---------- v16: top bar B (one row). Preview switch in the ribbon. ---------- */
+.barpick{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:5px;font:800 11px var(--mono)}
+.barpick button{border:2px solid #1a1300;background:#fff7dc;color:#1a1300;border-radius:8px;padding:4px 9px;font:800 11.5px var(--sans);cursor:pointer}
+.barpick button[aria-pressed="true"]{background:#1a1300;color:var(--amber)}
+body.bar-b .channels{display:none}
+body.bar-b .top .wrap{gap:8px}
+body.bar-b .top #chips{display:flex!important;grid-template-columns:none;gap:6px;margin:0;max-width:none;padding:0;flex:1;justify-content:center;min-width:0}
+body.bar-b .top #chips .chip.wtab{flex:none;flex-direction:row;min-height:0;width:40px;height:40px;padding:0;border-radius:999px;justify-content:center;gap:7px;
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-bottom-width:1.5px;font-size:13px;letter-spacing:0;transition:width .2s}
+body.bar-b .top #chips .chip.wtab i{font-size:16px}
+body.bar-b .top #chips .chip.wtab span{display:none}
+body.bar-b .top #chips .chip.wtab[aria-pressed="true"]{width:auto;padding:0 13px;background:var(--c);border-color:transparent;color:#0b0b12}
+body.bar-b .top #chips .chip.wtab[aria-pressed="true"] i{color:#0b0b12}
+body.bar-b .top #chips .chip.wtab[aria-pressed="true"] span{display:inline;white-space:nowrap}
+body.bar-b .top .grow{display:none}
+body.bar-b .logo img{height:40px}
+@media (max-width:859px){
+  body.bar-b .searchbtn{width:40px;height:40px;padding:0;justify-content:center;flex:none}
+}
+@media (min-width:860px){
+  body.bar-b .top #chips{justify-content:flex-start;margin-left:10px;flex:1}
+  body.bar-b .top #chips .chip.wtab{width:auto;padding:0 13px;height:36px}
+  body.bar-b .top #chips .chip.wtab span{display:inline}
+  body.bar-b .nav{margin-left:0}
+  body.bar-b .nav a[href$="#watch"],body.bar-b .nav a[href="index.html"]{display:none}
+  body.bar-b .searchbtn{min-width:0;width:42px;padding:0;justify-content:center}
+  body.bar-b .searchbtn span{display:none}
+}
+body.bar-b .top #chips{flex-wrap:nowrap}
+@media (max-width:859px){
+  body.bar-b .top #chips .chip.wtab[aria-pressed="true"]{width:40px;padding:0;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+  body.bar-b .top #chips .chip.wtab[aria-pressed="true"] span{display:none}
+}
