@@ -290,27 +290,26 @@
     <script>document.documentElement.classList.add("js")</script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bungee&family=Creepster&family=Pixelify+Sans:wght@700&display=swap">
-    <link rel="stylesheet" href="revamp.css?v=2">
-    <link rel="stylesheet" href="revamp-legacy.css?v=2">
+    <link rel="stylesheet" href="revamp.css?v=3">
+    <link rel="stylesheet" href="revamp-legacy.css?v=3">
     <style>.js:not(.ready) #src{visibility:hidden;max-height:70vh;overflow:hidden}</style>
     <!-- /revamp:head -->
   </head>
-  <body class="hs1 bar-b" data-page="article" data-id="horror-xfd-mount-rushmore">
+  <body class="hs1 bar-e" data-page="article" data-id="horror-xfd-mount-rushmore">
 <header class="top">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="XFD Studios home"><img src="assets/revamp/xfd_logo_trimmed.png" alt="XFD Studios"></a>
-    <div class="chips" id="chips" aria-label="Pick a world"></div>
-    <nav class="nav" aria-label="Main">
-      <a href="index.html">Watch</a>
-      <a href="index.html#shorts">Shorts</a>
-      <a href="store.html">Store</a>
-      <a href="about.html">About</a>
-      <a class="play" href="index.html#arcade"><i class="fa-solid fa-gamepad"></i> Play</a>
+    <nav class="enav" aria-label="Main">
+      <a href="store.html"><i class="fa-solid fa-bag-shopping" style="color:var(--green)"></i>Store</a>
+      <a href="index.html#arcade"><i class="fa-solid fa-gamepad" style="color:var(--green)"></i>Play</a>
+      <a href="about.html"><i class="fa-solid fa-circle-info" style="color:var(--purple)"></i>About</a>
+      <a href="contact.html"><i class="fa-solid fa-envelope" style="color:var(--cyan)"></i>Contact</a>
     </nav>
     <div class="grow"></div>
     <button class="searchbtn" id="open-search" type="button" aria-label="Search XFD"><i class="fa-solid fa-magnifying-glass"></i><span>Search videos and stories</span></button>
   </div>
 </header>
+<div class="channels" id="worlds" aria-label="Pick a world"><div class="chips" id="chips"></div></div>
 
 
 <main class="wrap apage" id="top">
@@ -417,6 +416,6 @@
   </div>
 </dialog>
 
-<script src="revamp.js?v=2"></script>
+<script src="revamp.js?v=3"></script>
 </body>
 </html>
