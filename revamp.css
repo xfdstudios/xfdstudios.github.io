@@ -741,3 +741,13 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 
 /* shirt price on XFD merch cards */
 .card.prod .pprice{display:block;margin-top:4px;font:800 15px var(--mono);color:var(--green)}
+
+/* Play section: coming soon screen (no stand-in art) */
+.arcade.soon .art{display:grid;place-items:center;padding:22px;background:radial-gradient(120% 90% at 50% 40%,#2a1658 0%,#0d0a1c 62%,#07060d 100%)}
+.arcade.soon .art::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);pointer-events:none}
+.arcade.soon .soonbox{position:relative;z-index:1;display:grid;justify-items:center;gap:14px;width:min(100%,420px);padding:28px 18px;border-radius:18px;border:2px solid rgba(114,255,94,.55);
+  background:rgba(7,6,13,.72);box-shadow:0 0 0 6px rgba(124,58,237,.25),0 0 46px rgba(114,255,94,.22)}
+.arcade.soon .soonbox{display:flex;flex-direction:column;align-items:center}
+.arcade.soon .soonbox img{position:static;width:150px;height:auto;flex:none;object-fit:contain}
+.arcade.soon .art{min-height:0}
+.arcade.soon .soonbox b{font:400 clamp(26px,5vw,40px)/1 "Bungee",var(--sans);color:var(--green);text-shadow:3px 3px 0 var(--purple);text-align:center}
