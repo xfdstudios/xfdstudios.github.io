@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELLS = ROOT / "scripts" / "revamp_shells"
-VERSION = "3"
+VERSION = "4"
 
 WORLD_PAGES = {
     "horror.html": "horror", "anime.html": "anime", "wrestling.html": "wrestling",
@@ -35,8 +35,6 @@ SRC_START, SRC_END = "<!--src:start-->", "<!--src:end-->"
 
 HEAD_BLOCK = f"""{HEAD_START}
     <script>document.documentElement.classList.add("js")</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bungee&family=Creepster&family=Pixelify+Sans:wght@700&display=swap">
     <link rel="stylesheet" href="revamp.css?v={VERSION}">
     <link rel="stylesheet" href="revamp-legacy.css?v={VERSION}">
     <style>.js:not(.ready) #src{{visibility:hidden;max-height:70vh;overflow:hidden}}</style>
