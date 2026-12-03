@@ -738,3 +738,6 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
   body.bar-e #chips .chip.wtab span{display:block}
   body.bar-e #chips .chip.wtab::before{content:none}
 }
+
+/* shirt price on XFD merch cards */
+.card.prod .pprice{display:block;margin-top:4px;font:800 15px var(--mono);color:var(--green)}

@@ -40,7 +40,7 @@ const pname = p => String(p.name||"").split(" | ")[0];
 function shopShelf(){
   const prods = PRODUCTS.map(p => `<a class="card prod" href="${FW_SHOP}/products/${encodeURIComponent(p.slug)}?utm_source=xfdsite&utm_campaign=home-shelf" target="_blank" rel="noopener" style="--c:var(--green)">
       <div class="th"><img src="${esc(p.images?.[0]?.url||"")}" alt="${esc(p.name)}" loading="lazy"><span class="badge">Merch</span></div>
-      <div class="meta"><b>${esc(pname(p))}</b><span class="cta">Shop now →</span></div></a>`).join("");
+      <div class="meta"><b>${esc(pname(p))}</b>${pprice(p)}<span class="cta">Shop now →</span></div></a>`).join("");
   return `<section id="shop" style="--c:var(--green)"><div class="shelf-head"><div><p class="kicker" style="margin:0 0 4px">Official merch</p><h2>The XFD Shop</h2></div>
       <a href="store.html#originals">See every design →</a></div>
       <div class="row">${prods || `<a class="card prod" href="store.html#originals" style="--c:var(--green)"><div class="meta"><b>Open the XFD Shop</b><span class="cta">Shop now →</span></div></a>`}</div></section>`;
@@ -239,13 +239,16 @@ async function renderArticle(){
 const FW_API = "https://storefront-api.fourthwall.com/v1", FW_TOKEN = "ptkn" + "_56d0f08f-9cea-447d-90fe-892cf0888e6f";
 const fw = path => fetch(`${FW_API}/${path}${path.includes("?")?"&":"?"}storefront_token=${FW_TOKEN}&currency=USD`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
 let SHOP = {cols:[], items:[], on:"all", all:false};
+/* Shirt price, as the live shop shows it. XFD's own products only: never used on Amazon picks. */
+function pprice(p){ const u = p.variants && p.variants[0] && p.variants[0].unitPrice; if(!u || !u.value) return "";
+  try { return `<span class="pprice">${esc(new Intl.NumberFormat("en-US", {style:"currency", currency:u.currency || "USD"}).format(u.value))}</span>`; } catch(e){ return ""; } }
 function shopGrid(){
   const list = SHOP.on === "all" ? SHOP.items : SHOP.items.filter(p => p.cols.includes(SHOP.on));
   $("#pchips").innerHTML = [{slug:"all", name:"Everything", n:SHOP.items.length}, ...SHOP.cols].map(c =>
     `<button class="chip" type="button" data-col="${esc(c.slug)}" aria-pressed="${c.slug===SHOP.on}" style="--c:var(--green)">${esc(c.name)}<small>${c.n}</small></button>`).join("");
   $("#pgrid").innerHTML = list.map(p => `<a class="card prod" href="${FW_SHOP}/products/${encodeURIComponent(p.slug)}?utm_source=xfdsite&utm_campaign=shop-page" target="_blank" rel="noopener" style="--c:var(--green)">
       <div class="th"><img src="${esc(p.images?.[0]?.url||"")}" alt="${esc(p.name)}" loading="lazy">${p.tag?`<span class="badge">${esc(p.tag)}</span>`:""}</div>
-      <div class="meta"><b>${esc(pname(p))}</b><span class="cta">Shop now →</span></div></a>`).join("") || `<p class="amsg">Nothing here yet.</p>`;
+      <div class="meta"><b>${esc(pname(p))}</b>${pprice(p)}<span class="cta">Shop now →</span></div></a>`).join("") || `<p class="amsg">Nothing here yet.</p>`;
   if(PAGE === "store"){ const cards = [...$("#pgrid").children], cap = SHOP.all ? cards.length : (innerWidth < 700 ? 6 : 8);
     cards.forEach((c, i) => c.hidden = i >= cap);
     $("#pmore").hidden = cards.length <= cap; $("#pmore").textContent = `Show all ${cards.length} designs`; }
