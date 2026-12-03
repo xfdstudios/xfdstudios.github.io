@@ -83,7 +83,7 @@ function shelf({id, kicker, title, items, short, color, more}){
 function band(w, {big=false, count=0, right=""}={}){
   return `<div class="wband w-${w.id}${big?" big":""}" style="--c:${w.color}"><div class="fx"></div>
     <img class="wlogo" src="${AS}xfd_logo_trimmed.png" alt="XFD">
-    <div class="wt"><span class="wname">${w.cn}</span><span class="wsub">${esc(w.name)}${count?`<small>${count} videos and stories</small>`:""}</span></div>${right}</div>`;
+    <div class="wt"><${big?"h1":"span"} class="wname">${w.cn}</${big?"h1":"span"}><span class="wsub">${esc(w.name)}${count?`<small>${count} videos and stories</small>`:""}</span></div>${right}</div>`;
 }
 function worldShelf(w, items){
   if(!items.length) return "";
@@ -119,8 +119,8 @@ function renderChips(){
 
 function renderHero(a){
   const id = ytId(a.videoUrl);
-  $("#hero-img").src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-  $("#hero-img").alt = a.title;
+  const him = $("#hero-img");   // gone while the video is playing: leave the player alone
+  if(him){ him.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; him.alt = a.title; }
   $("#hero-title").textContent = a.title;
   $("#hero-sum").textContent = a.summary || "";
   $("#hero-kicker").textContent = `Now showing · ${fmt(a.date)}`;
@@ -131,7 +131,7 @@ function renderHero(a){
     s.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(a.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     s.scrollIntoView({block:"center"});
   };
-  $("#hero-play").onclick = play; $("#hero-play2").onclick = play;
+  if($("#hero-play")) $("#hero-play").onclick = play; if($("#hero-play2")) $("#hero-play2").onclick = play;
 }
 
 function render(){
@@ -160,7 +160,7 @@ function render(){
 }
 
 function brandify(){
-  document.querySelectorAll(".shelf-head h2, .arcade h2, .phero h1").forEach(h => { if(h.querySelector(".xfd")) return;
+  document.querySelectorAll(".shelf-head h2, .arcade h2, .phero h1, #info h2").forEach(h => { if(h.querySelector(".xfd")) return;
     h.innerHTML = h.innerHTML.replace(/\bXFD\b/, '<span class="xfd"><img src="' + AS + 'xfd_logo_trimmed.png" alt="XFD"><span class="t">XFD</span></span>'); });
 }
 function setWorld(id, quiet){
@@ -240,8 +240,9 @@ const FW_API = "https://storefront-api.fourthwall.com/v1", FW_TOKEN = "ptkn" + "
 const fw = path => fetch(`${FW_API}/${path}${path.includes("?")?"&":"?"}storefront_token=${FW_TOKEN}&currency=USD`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
 let SHOP = {cols:[], items:[], on:"all", all:false};
 /* Shirt price, as the live shop shows it. XFD's own products only: never used on Amazon picks. */
-function pprice(p){ const u = p.variants && p.variants[0] && p.variants[0].unitPrice; if(!u || !u.value) return "";
-  try { return `<span class="pprice">${esc(new Intl.NumberFormat("en-US", {style:"currency", currency:u.currency || "USD"}).format(u.value))}</span>`; } catch(e){ return ""; } }
+function pprice(p){ const us = (p.variants || []).map(v => v && v.unitPrice).filter(u => u && u.value > 0); if(!us.length) return "";
+  const lo = us.reduce((m, u) => u.value < m.value ? u : m), varies = us.some(u => u.value !== lo.value);
+  try { return `<span class="pprice">${varies ? "From " : ""}${esc(new Intl.NumberFormat("en-US", {style:"currency", currency:lo.currency || "USD"}).format(lo.value))}</span>`; } catch(e){ return ""; } }
 function shopGrid(){
   const list = SHOP.on === "all" ? SHOP.items : SHOP.items.filter(p => p.cols.includes(SHOP.on));
   $("#pchips").innerHTML = [{slug:"all", name:"Everything", n:SHOP.items.length}, ...SHOP.cols].map(c =>
@@ -262,7 +263,7 @@ async function loadShop(){
     const map = {}; per.forEach((ps, i) => ps.forEach(p => (map[p.slug] = map[p.slug] || []).push(cols[i].slug)));
     const newest = new Set((per[0] || []).map(p => p.slug));
     SHOP.items = all.map(p => ({...p, cols: map[p.slug] || [], tag: newest.has(p.slug) ? "New drop" : ""}));
-    SHOP.cols = cols.map((c, i) => ({slug:c.slug, name:c.name.replace(/^XFD\s+/,""), n:per[i].length})).filter(c => c.n);
+    SHOP.cols = cols.map((c, i) => ({slug:c.slug, name:c.slug === "side-mission-club" ? c.name : c.name.replace(/^XFD\s+/,""), n:per[i].length})).filter(c => c.n);
     shopGrid(); return true;
   } catch(e){ $("#pgrid").innerHTML = `<p class="amsg">The shop list did not load. <a href="${FW_SHOP}" target="_blank" rel="noopener" style="color:var(--green)">Open the XFD shop →</a></p>`; return false; }
 }
@@ -275,9 +276,9 @@ async function renderShop(){
 /* ---------- store hub: shirts + gear together ---------- */
 const BUNDLES = [
   {id:"tech-gta-6-box-has-no-disc-212-gb-pre-load", col:"physical-culture", line:"The video about games with no disc in the box.", who:"For people who still keep their games on a shelf.",
-   pick:{t:"PS5 storage picks", s:"The drives from this video", href:"gear.html#storage"}},
+   pick:{t:"PS5 storage picks", s:"The XFD PS5 storage guide", href:"gear.html#storage"}},
   {id:"tech-gta-launch-history-1997-to-gta-6", col:"side-mission-club", line:"Every GTA launch, from 1997 to now.", who:"For everyone who takes the long way around.",
-   pick:{t:"Jacked (book)", s:"The full story behind GTA", href:"gear.html#book"}},
+   pick:{t:"Jacked (book)", s:"A book about how the GTA series was made", href:"gear.html#book"}},
   {id:"popculture-who-sang-the-real-ghostbusters-songs-tahiti", col:"tahiti-collection", line:"The lost story of the band Tahiti."}
 ];
 function bundles(){
@@ -291,7 +292,7 @@ function bundles(){
         ${b.who ? `<p class="bwho">${esc(b.who)}</p>` : ""}
         <div class="bprods">${ps.map(p => `<a href="${FW_SHOP}/products/${encodeURIComponent(p.slug)}?utm_source=xfdsite&utm_campaign=store-bundle" target="_blank" rel="noopener"><img src="${esc(p.images?.[0]?.url||"")}" alt="${esc(pname(p))}" loading="lazy"><span>${esc(pname(p))}</span></a>`).join("")}</div>
         ${col ? `<button class="blink" type="button" data-col="${esc(b.col)}" data-jump="1" style="color:var(--green)">All ${col.n} in ${esc(col.name)} →</button>` : ""}
-        ${b.pick ? `<p class="blab" style="color:var(--amber)"><i class="fa-solid fa-toolbox"></i> Gear from this video · sold on Amazon</p>
+        ${b.pick ? `<p class="blab" style="color:var(--amber)"><i class="fa-solid fa-toolbox"></i> Gear related to this video · sold on Amazon</p>
         <a class="bpick" href="${b.pick.href}"><span><b>${esc(b.pick.t)}</b><small>${esc(b.pick.s)}</small></span><span class="cta">See the pick →</span></a>` : ""}
       </div></article>`; }).join("");
 }
@@ -307,17 +308,18 @@ async function renderStore(){
       const t = sel => c.querySelector(sel)?.textContent.trim() || "", btn = c.querySelector("a.gear-btn"), icon = c.querySelector(".gear-icon i")?.className || "fa-solid fa-toolbox";
       const oc = c.querySelector(".gear-oc"); const take = oc ? oc.textContent.replace(/^\s*OC's take:\s*/, "").trim() : "";
       if(!btn || btn.classList.contains("is-pending")) return "";
-      return `<article class="pick${c.classList.contains("is-top")?" top":""}">
+      return `<article class="pick${c.classList.contains("is-top")?" hot":""}">
         <p class="pk"><i class="${esc(icon)}"></i> Sound like you?</p>
         <h3>${esc(t(".gear-for"))}</h3>
         <p class="fix"><span>The fix</span><b>${esc(t("h2"))}</b></p>
         <p class="pd">${esc(t(".gear-desc"))}</p>
         ${take ? `<p class="oc"><span>OC's take:</span> ${esc(take)}</p>` : ""}
-        <a class="pbtn" href="${esc(btn.getAttribute("href"))}" target="_blank" rel="${esc(btn.getAttribute("rel") || "noopener sponsored")}" aria-label="${esc(btn.getAttribute("aria-label") || "")}">${esc(btn.textContent.trim())} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a class="pbtn" href="${esc(btn.getAttribute("href"))}" target="_blank" rel="${esc(btn.getAttribute("rel") || "noopener sponsored nofollow")}" aria-label="${esc(btn.getAttribute("aria-label") || "")}">${esc(btn.textContent.trim())} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         <a class="pwhy" href="gear.html#${esc(c.id)}">Full details →</a></article>`; }).join("");
   } catch(e){ $("#picks").innerHTML = `<p class="amsg"><a href="gear.html" style="color:var(--amber)">Open the gear guide →</a></p>`; }
   reveal();
-  if(location.hash && $(location.hash)) $(location.hash).scrollIntoView();
+  const hs = location.hash === "#shop-showcase" ? "#originals" : location.hash;   // old article links
+  if(hs && $(hs)) $(hs).scrollIntoView();
 }
 document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(j) $("#originals").scrollIntoView(); });
 
@@ -352,7 +354,7 @@ function fanUpdates(){
     <div class="shelf-head"><div><p class="kicker" style="margin:0 0 4px">For the fans</p><h2>What is new at XFD</h2></div></div>
     <div class="fus">
       ${vids.map(a => row("fa-play", (W[a.portal]||W.all).color, `New ${isShort(a)?"Short":"video"} · ${fmt(a.date)}`, esc(a.title), href(a), "Watch")).join("")}
-      ${row("fa-shirt", "var(--green)", "New shirts", "The Side Mission Club drop is in the Store", "store.html#originals", "See them")}
+      ${row("fa-shirt", "var(--green)", "New shirts", "The XFD Side Mission Club drop is in the Store", "store.html#originals", "See them")}
       ${row("fa-bag-shopping", "var(--amber)", "New on the site", "One Store for shirts and for gear from the videos", "store.html", "Open")}
       ${row("fa-gamepad", "var(--purple)", "Coming soon", "XFD Arcade: the first XFD game is being built", "index.html#arcade", "Peek")}
     </div></section>`;
@@ -378,7 +380,7 @@ async function renderInfo(){
     main.querySelectorAll(".contact-status--image img").forEach(i => { i.setAttribute("src", AS + "oc_pose_2.png"); i.setAttribute("alt", "OC, the XFD mascot"); i.classList.add("oc-new"); });
     box.innerHTML = main.innerHTML + (src === "about.html" ? fanUpdates() : "");
   } catch(e){ box.innerHTML = `<p class="amsg">This page did not load.</p>`; }
-  reveal();
+  brandify(); reveal();
 }
 brandify();
 fetch(FW_URL).then(r => r.json()).then(d => { PRODUCTS = (d.results||[]).slice(0,10); if(ALL.length && $("#sell")){ $("#sell").innerHTML = sellShelves(); brandify(); } }).catch(()=>{});
@@ -389,7 +391,7 @@ fetch(SITE + "articles.json").then(r => r.json()).then(d => { ALL = d;
     if(PAGE === "info") return renderInfo();
     if(PAGE === "gear") return renderGear();
     if(PRESET && W[PRESET]){ active = PRESET; return render(); }
-    const h = location.hash.slice(1); if(W[h] && h !== "all"){ setWorld(h, true); } else render(); })
+    const h = location.hash.slice(1); if(W[h] && h !== "all"){ setWorld(h, true); } else { render(); if(/^(shorts|arcade|watch)$/.test(h)) setTimeout(() => goSpot("#" + h), 60); } })
   .catch(() => { document.documentElement.classList.remove("js"); const t = $("#hero-title"); if(t) t.textContent = "Could not load the article list."; })
   .finally(() => document.documentElement.classList.add("ready"));
 
@@ -399,3 +401,11 @@ addEventListener("hashchange", () => {
   const h = location.hash.slice(1);
   if(W[h] && h !== "all" && h !== active) setWorld(h);
 });
+
+/* Home, Shorts, Play: these leave the picked world, then go to their spot (Codex review, Dec 3 2026). */
+function goSpot(hash){ const el = hash === "#top" ? null : document.querySelector(hash); if(el) el.scrollIntoView({behavior:"instant", block:"start"}); else scrollTo({top:0, behavior:"instant"}); }
+document.addEventListener("click", e => { const a = e.target.closest('a[href="#top"], a[href="#shorts"], a[href="#arcade"], a[href="#watch"]');
+  if(!a || PAGE !== "home" || PRESET) return;
+  e.preventDefault(); const hash = a.getAttribute("href");
+  if(active !== "all"){ active = "all"; document.body.dataset.world = "all"; render(); }
+  history.replaceState(null, "", hash === "#top" ? location.pathname : hash); goSpot(hash); setTimeout(() => goSpot(hash), 350); });

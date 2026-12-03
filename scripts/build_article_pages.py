@@ -59,12 +59,12 @@ MERCH = {
     },
     "side-mission-club": {
         "name": "XFD Side Mission Club",
-        "line": "Side Mission Club",
+        "line": "XFD Side Mission Club",
         "pitch": ("Tees for players who never finish the main story: "
                   "Send It Anyway and Tiny Rotors."),
         "collection": "side-mission-club",
         "url": "https://xfd-shop.fourthwall.com/collections/side-mission-club",
-        "cta": "Shop Side Mission Club",
+        "cta": "Shop XFD Side Mission Club",
     },
 }
 YOUTUBE_CHANNEL = "https://www.youtube.com/@Xenofinaldawn"
@@ -133,7 +133,7 @@ def inline(s: str) -> str:
             href = f"articles/{old.group(1)}.html"
         external = href.startswith(("http://", "https://"))
         sponsored = bool(re.match(r"^https://www\.amazon\.com/dp/(?:B0C47ZX1WB|B0CGF9T5P2|B0CSD65FTW|B0BHJDY57J|B0B7CKZGN6)/ref=nosim\?tag=xfdstudios-20$", href))
-        rel = "noopener sponsored" if sponsored else "noopener"
+        rel = "noopener sponsored nofollow" if sponsored else "noopener"
         extra = f' target="_blank" rel="{rel}"' if external else ""
         return f'<a href="{href}"{extra}>{label}</a>'
 

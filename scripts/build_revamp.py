@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELLS = ROOT / "scripts" / "revamp_shells"
-VERSION = "12"
+VERSION = "15"
 
 WORLD_PAGES = {
     "horror.html": "horror", "anime.html": "anime", "wrestling.html": "wrestling",
@@ -97,6 +97,7 @@ def away_from_home(body: str) -> str:
 def build_article(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
     head, src, cls = split(text, path.name)
+    src = re.sub(r"(?:shop|store)\.html#shop-showcase", "store.html#originals", src)  # the old shop section is now Originals
     body = put(shell("article.html"), '<p class="amsg">Loading…</p>', src_block(src, cls), path.name)
     return page(head, body, f' data-id="{path.stem}"')
 
@@ -143,7 +144,7 @@ SHOP_REDIRECT = """<!DOCTYPE html>
     <link rel="canonical" href="https://xfdstudios.github.io/store.html">
     <meta name="robots" content="noindex, follow">
     <meta http-equiv="refresh" content="0; url=store.html">
-    <script>location.replace("store.html" + location.search + (location.hash || "#originals"));</script>
+    <script>location.replace("store.html" + location.search + (location.hash && location.hash !== "#shop-showcase" ? location.hash : "#originals"));</script>
   </head>
   <body><p><a href="store.html">The XFD shop moved to the XFD Store.</a></p></body>
 </html>

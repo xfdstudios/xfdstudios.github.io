@@ -487,7 +487,7 @@ dialog::backdrop{background:rgba(3,2,8,.82);backdrop-filter:blur(6px)}
 .bwho{margin:-2px 0 10px;font-weight:700;font-size:15px}
 .picks{display:grid;gap:14px}
 .pick{position:relative;display:flex;flex-direction:column;padding:18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,#1b1726,var(--panel))}
-.pick.top{border-color:var(--amber);box-shadow:0 0 0 1px rgba(255,209,90,.3),0 12px 30px rgba(255,209,90,.08)}
+.pick.hot{border-color:var(--amber);box-shadow:0 0 0 1px rgba(255,209,90,.3),0 12px 30px rgba(255,209,90,.08)}
 .pick .pk{font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:0 0 8px}
 .pick h3{font:900 clamp(21px,5.6vw,26px)/1.15 inherit;margin:0 0 14px;letter-spacing:-.01em}
 .pick .fix{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,209,90,.09);border-left:3px solid var(--amber)}
@@ -751,3 +751,6 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 .arcade.soon .soonbox img{position:static;width:150px;height:auto;flex:none;object-fit:contain}
 .arcade.soon .art{min-height:0}
 .arcade.soon .soonbox b{font:400 clamp(26px,5vw,40px)/1 "Bungee",var(--sans);color:var(--green);text-shadow:3px 3px 0 var(--purple);text-align:center}
+
+.wband h1.wname{margin:0;font-weight:inherit}
+.arcade .plan{margin:14px 0 4px;font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
