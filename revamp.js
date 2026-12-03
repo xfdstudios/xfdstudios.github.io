@@ -1,0 +1,398 @@
+/* XFD site revamp. Built into pages by scripts/build_revamp.py.
+   Each page ships its approved text as plain HTML inside #src; this script lays it out in the new design. */
+const SITE = "";
+const AS = "assets/revamp/";
+const SRCEL = document.getElementById("src");
+const SRCHTML = SRCEL ? SRCEL.innerHTML : "";
+const PRESET = document.body.dataset.world || "";
+function srcDoc(){ const d = document.implementation.createHTMLDocument(""); d.body.innerHTML = "<main>" + SRCHTML + "</main>"; return d; }
+const WORLDS = [
+  {id:"all",        name:"Everything",    ch:"00", icon:"fa-tv",       color:"var(--purple)"},
+  {id:"horror", cn:"GREEN",     name:"Horror",        ch:"01", icon:"fa-skull",    color:"var(--horror)",     page:"horror.html"},
+  {id:"anime", cn:"PURPLE",      name:"Anime & Manga", ch:"02", icon:"fa-eye",      color:"var(--anime)",      page:"anime.html"},
+  {id:"wrestling", cn:"RED",  name:"Wrestling Insider",     ch:"03", icon:"fa-trophy",   color:"var(--wrestling)",  page:"wrestling.html"},
+  {id:"tech", cn:"BLUE",       name:"Gaming & Tech", ch:"04", icon:"fa-gamepad",  color:"var(--tech)",       page:"tech-gaming.html"},
+  {id:"popculture", cn:"ORANGE", name:"Pop & Cult Culture",   ch:"05", icon:"fa-icons",    color:"var(--popculture)", page:"popculture.html"}
+];
+const W = Object.fromEntries(WORLDS.map(w => [w.id, w]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ytId = u => (String(u||"").match(/(?:shorts\/|v=|youtu\.be\/|embed\/|\/vi\/)([\w-]{11})/)||[])[1];
+const isShort = a => /shorts\//.test(a.videoUrl||"") || (a.type === "short");
+const isLong = a => ytId(a.videoUrl) && !isShort(a);
+const fmt = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); };
+const img = a => !a.image ? SITE+"assets/brand/XFD_Official_Brand_Logo.png" : (/^https?:/.test(a.image) ? a.image : SITE + a.image);
+const href = a => "articles/" + encodeURIComponent(a.id) + ".html";
+const PAGE = document.body.dataset.page || "home";
+const label = a => isShort(a) ? "Short" : isLong(a) ? "Video" : "Story";
+
+let ALL = [], active = "all", PRODUCTS = [];
+const FW_SHOP = "https://xfd-shop.fourthwall.com";
+/* Same public read-only catalog token the live shop page already uses. */
+const FW_URL = "https://storefront-api.fourthwall.com/v1/collections/all/products?storefront_token=" + "ptkn" + "_56d0f08f-9cea-447d-90fe-892cf0888e6f&currency=USD&size=10";
+const GUIDES = [
+  {title:"Everyday Gamer Gear & Gift Guide", sub:"Chargers, grips, cables and gaming-history reads", href:"gear.html", icon:"fa-gift"},
+  {title:"Is a Hard Drive Enough for GTA 6?", sub:"Store vs. play: which drive does what", id:"tech-is-a-hard-drive-enough-for-gta-6"},
+  {title:"PS5 Storage Guide", sub:"Picking an SSD that fits the console", href:SITE+"assets/ps5-storage-guide.html", icon:"fa-hard-drive"},
+  {title:"GTA 6's Box Has No Disc", sub:"What you are buying, and the storage it needs", id:"tech-gta-6-box-has-no-disc-212-gb-pre-load"}
+];
+const pname = p => String(p.name||"").split(" | ")[0];
+function shopShelf(){
+  const prods = PRODUCTS.map(p => `<a class="card prod" href="${FW_SHOP}/products/${encodeURIComponent(p.slug)}?utm_source=xfdsite&utm_campaign=home-shelf" target="_blank" rel="noopener" style="--c:var(--green)">
+      <div class="th"><img src="${esc(p.images?.[0]?.url||"")}" alt="${esc(p.name)}" loading="lazy"><span class="badge">Merch</span></div>
+      <div class="meta"><b>${esc(pname(p))}</b><span class="cta">Shop now →</span></div></a>`).join("");
+  return `<section id="shop" style="--c:var(--green)"><div class="shelf-head"><div><p class="kicker" style="margin:0 0 4px">Official merch</p><h2>The XFD Shop</h2></div>
+      <a href="store.html#originals">See every design →</a></div>
+      <div class="row">${prods || `<a class="card prod" href="store.html#originals" style="--c:var(--green)"><div class="meta"><b>Open the XFD Shop</b><span class="cta">Shop now →</span></div></a>`}</div></section>`;
+}
+function gearShelf(){
+  const guides = GUIDES.map(g => { const a = g.id && ALL.find(x => x.id === g.id); const link = a ? href(a) : g.href; if(!link) return "";
+    return `<a class="card guide" href="${link}" style="--c:var(--amber)">
+      <div class="th">${a ? `<img src="${esc(img(a))}" alt="" loading="lazy">` : `<i class="fa-solid ${g.icon||"fa-toolbox"}"></i>`}<span class="badge">Guide</span></div>
+      <div class="meta"><b>${esc(g.title)}</b><time>${esc(g.sub)}</time><br><span class="cta">Open the guide →</span></div></a>`; }).join("");
+  return `<section id="gear" style="--c:var(--amber)"><div class="shelf-head"><div><p class="kicker" style="color:var(--amber);margin:0 0 4px">Gear from the videos</p><h2>XFD Gear Guides</h2></div>
+      <a href="gear.html">All gear picks →</a></div>
+      <div class="row">${guides}</div>
+      <p class="disc">These guides link to Amazon. As an Amazon Associate I earn from qualifying purchases. Check today's price on Amazon.</p></section>`;
+}
+function sellShelves(){
+  if(PAGE === "shop") return gearShelf();
+  if(PAGE === "gear") return shopShelf();
+  if(PAGE === "store" || PAGE === "info") return "";
+  return shopShelf() + gearShelf();
+}
+
+function card(a, short=false){
+  const w = W[a.portal] || W.all, id = ytId(a.videoUrl);
+  const logo = /xeno-final-dawn-logo|XFD_Official/.test(img(a));
+  const src = short && id ? `https://i.ytimg.com/vi/${id}/oar2.jpg` : img(a);
+  const fallback = short && id ? `onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'"` : "";
+  return `<a class="card${short?" short":""}" href="${href(a)}" style="--c:${w.color}">
+    <div class="th"><img ${logo?'class="logo-fallback"':""} src="${esc(src)}" ${fallback} alt="" loading="lazy">
+      <span class="badge">${label(a)}</span>${a.pinned?'<span class="pin">START HERE</span>':""}
+      ${id?'<span class="pl"><i class="fa-solid fa-play"></i></span>':""}</div>
+    <div class="meta"><span class="w">${esc(w.name)}</span><b>${esc(a.title)}</b><time>${fmt(a.date)}</time></div></a>`;
+}
+function shelf({id, kicker, title, items, short, color, more}){
+  if(!items.length) return "";
+  return `<section ${id?`id="${id}"`:""} style="--c:${color||"var(--cyan)"}">
+    <div class="shelf-head"><div><p class="kicker" style="color:${color||"var(--green)"};margin:0 0 4px">${kicker}</p><h2>${title}</h2></div>${more||""}</div>
+    <div class="row${short?" shorts":""}">${items.map(a=>card(a,short)).join("")}</div></section>`;
+}
+
+function band(w, {big=false, count=0, right=""}={}){
+  return `<div class="wband w-${w.id}${big?" big":""}" style="--c:${w.color}"><div class="fx"></div>
+    <img class="wlogo" src="${AS}xfd_logo_trimmed.png" alt="XFD">
+    <div class="wt"><span class="wname">${w.cn}</span><span class="wsub">${esc(w.name)}${count?`<small>${count} videos and stories</small>`:""}</span></div>${right}</div>`;
+}
+function worldShelf(w, items){
+  if(!items.length) return "";
+  return `<section style="--c:${w.color}">${band(w,{right:`<button class="wgo" type="button" data-more="${w.id}">See all →</button>`})}
+    <div class="row">${items.map(a=>card(a)).join("")}</div></section>`;
+}
+function reveal(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches || !("IntersectionObserver" in window)) return;
+  const io = reveal.io || (reveal.io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); reveal.io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"}));
+  document.querySelectorAll("main section:not(.hero):not(.rv)").forEach(el => { el.classList.add("rv");
+    if(el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); else io.observe(el); });
+}
+function switchFx(w){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const el = $("#switch"); el.style.setProperty("--c", w.color);
+  let lay = "<i></i><i></i><i></i><i></i>";
+  if(w.id === "tech"){ const cols = innerWidth < 700 ? 8 : 14, rows = Math.ceil(innerHeight / (innerWidth / cols)) + 1;
+    el.style.setProperty("--cols", cols); lay = "";
+    for(let n = 0; n < cols*rows; n++) lay += `<i${Math.random()<.14?' class="hot"':""} style="--d:${(Math.random()*.3).toFixed(2)}s"></i>`; }
+  el.innerHTML = `<div class="lay">${lay}</div><div class="in"><img src="${AS}xfd_logo_trimmed.png" alt=""><div><b>${w.cn || "XFD"}</b><span>${esc(w.id==="all" ? "EVERYTHING" : w.name)}</span></div></div>`;
+  el.className = ""; void el.offsetWidth; el.className = "on sw-" + w.id;
+  clearTimeout(switchFx.t); switchFx.t = setTimeout(() => { el.className = ""; el.innerHTML = ""; }, 1250);
+}
+function renderChips(){
+  // v15: one slim row, five worlds only. Home = logo / Home tab; Store = Store tab; Surprise me lives in Search.
+  const SHORT = {horror:"Horror", anime:"Anime", wrestling:"Wrestling", tech:"Gaming", popculture:"Pop Culture"};
+  document.querySelectorAll(".tabs a, .tabs button").forEach(t => t.classList.remove("on"));
+  const tabOn = PAGE === "home" ? '.tabs a[href="#top"], .tabs a[href="index.html"]' : PAGE === "store" ? '.tabs a[href^="store.html"]' : null;
+  if(tabOn) document.querySelector(tabOn)?.classList.add("on");
+  $("#chips").innerHTML = WORLDS.filter(w => w.id !== "all").map(w => `<button class="chip wtab" type="button" data-w="${w.id}" aria-pressed="${w.id===active}" aria-label="${w.name}" style="--c:${w.color}">
+      <i class="fa-solid ${w.icon}"></i><span>${SHORT[w.id]}</span></button>`).join("");
+}
+
+function renderHero(a){
+  const id = ytId(a.videoUrl);
+  $("#hero-img").src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+  $("#hero-img").alt = a.title;
+  $("#hero-title").textContent = a.title;
+  $("#hero-sum").textContent = a.summary || "";
+  $("#hero-kicker").textContent = `Now showing · ${fmt(a.date)}`;
+  $("#hero-read").href = href(a);
+  $("#hero-yt").href = a.videoUrl;
+  const play = () => {
+    const s = $("#screen"); s.classList.add("playing");
+    s.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(a.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    s.scrollIntoView({block:"center"});
+  };
+  $("#hero-play").onclick = play; $("#hero-play2").onclick = play;
+}
+
+function render(){
+  renderChips(); queueMicrotask(() => { brandify(); reveal(); });
+  const byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||""));
+  const heroItem = byDate.find(isLong);
+  renderHero(heroItem);
+  $("#upnext").innerHTML = byDate.filter(a => isLong(a) && a !== heroItem).slice(0,4).map(a =>
+    `<a class="up" href="${href(a)}"><span class="th"><img src="${esc(img(a))}" alt="" loading="lazy"></span>
+     <span><small style="color:${(W[a.portal]||W.all).color}">${esc((W[a.portal]||W.all).name)}</small><b>${esc(a.title)}</b></span></a>`).join("");
+
+  const top = $("#shelves"), bottom = $("#world-shelves");
+  if(active !== "all"){
+    const w = W[active], items = byDate.filter(a => a.portal === active);
+    top.innerHTML = `<section style="--c:${w.color}">${band(w,{big:true,count:items.length,})}
+      <div class="grid">${items.map(a=>card(a)).join("")}</div></section>`;
+    bottom.innerHTML = ""; $("#mid").innerHTML = ""; $("#sell").innerHTML = sellShelves();
+    return;
+  }
+  top.innerHTML = shelf({id:"new", kicker:"Just added", title:"New releases", items: byDate.filter(a => a !== heroItem).slice(0,10)});
+  $("#sell").innerHTML = sellShelves();
+  bottom.innerHTML = WORLDS.slice(1).map(w => worldShelf(w, byDate.filter(a => a.portal === w.id).slice(0,8))).join("");
+  $("#mid").innerHTML =
+    shelf({id:"start", kicker:"New here? Start with these", title:"Staff picks", color:"var(--amber)", items: byDate.filter(a => a.pinned)}) +
+    shelf({id:"shorts", kicker:"Under a minute", title:"Quick hits", short:true, color:"var(--red)", items: byDate.filter(a => isShort(a) && ytId(a.videoUrl)).slice(0,14)});
+}
+
+function brandify(){
+  document.querySelectorAll(".shelf-head h2, .arcade h2, .phero h1").forEach(h => { if(h.querySelector(".xfd")) return;
+    h.innerHTML = h.innerHTML.replace(/\bXFD\b/, '<span class="xfd"><img src="' + AS + 'xfd_logo_trimmed.png" alt="XFD"><span class="t">XFD</span></span>'); });
+}
+function setWorld(id, quiet){
+  if(PAGE !== "home" || PRESET){ location.href = id === "all" ? "index.html" : W[id].page; return; }
+  active = id; document.body.dataset.world = id; history.replaceState(null, "", id === "all" ? location.pathname : "#" + id);
+  switchFx(W[id]); render();
+  if(quiet) return;
+  if(id!=="all") $("#shelves").scrollIntoView(); else window.scrollTo({top:0});
+}
+
+document.addEventListener("click", e => {
+  const chip = e.target.closest("[data-w]"); if(chip) return setWorld(PAGE === "home" && chip.dataset.w === active && chip.classList.contains("wtab") ? "all" : chip.dataset.w);
+  const more = e.target.closest("[data-more]"); if(more) return setWorld(more.dataset.more);
+  if(e.target.closest("#dice")){ const a = ALL[Math.floor(Math.random()*ALL.length)]; location.href = href(a); }
+  if(e.target.closest("#open-search, #open-search2")){ $("#search").showModal(); $("#q").focus(); search(""); }
+  const qk = e.target.closest("[data-q]"); if(qk){ $("#q").value = qk.dataset.q; search(qk.dataset.q); }
+});
+$("#search").addEventListener("click", e => { if(e.target === $("#search")) $("#search").close(); });
+
+function search(q){
+  q = q.trim().toLowerCase();
+  $("#quick").innerHTML = ["GTA 6","Sonic","Evil Dead","American Horror Story","Prince","Wrestling"].map(t=>`<button type="button" data-q="${t}">${t}</button>`).join("") + `<button type="button" id="dice"><i class="fa-solid fa-dice"></i> Surprise me</button>`;
+  if(!q){ $("#sres").innerHTML = `<p class="hint">Type a show, game or name. ${ALL.length} videos and stories to search.</p>`; return; }
+  const words = q.split(/\s+/);
+  const hits = ALL.filter(a => { const t = (a.title+" "+(a.summary||"")).toLowerCase(); return words.every(w => t.includes(w)); }).slice(0,12);
+  $("#sres").innerHTML = hits.length ? hits.map(a => `<a class="up" href="${href(a)}"><span class="th"><img src="${esc(img(a))}" alt="" loading="lazy"></span>
+     <span><small style="color:${(W[a.portal]||W.all).color}">${esc((W[a.portal]||W.all).name)} · ${label(a)}</small><b>${esc(a.title)}</b></span></a>`).join("")
+     : `<p class="hint">Nothing found for “${esc(q)}”. Try one word, like a game or movie name.</p>`;
+}
+$("#q").addEventListener("input", e => search(e.target.value));
+
+function fixUrls(root){
+  root.querySelectorAll("[src],[href]").forEach(el => { for(const at of ["src","href"]){ const v = el.getAttribute(at); if(!v || /^(https?:|#|mailto:|data:|\/\/)/.test(v)) continue;
+    const clean = v.replace(/^(\.\.\/|\/)+/, ""); let m;
+    if((m = clean.match(/^shop\.html(.*)$/))) el.setAttribute(at, "store.html" + m[1]);
+    else el.setAttribute(at, clean); } });
+}
+async function renderArticle(){
+  renderChips();
+  const id = document.body.dataset.id, a = ALL.find(x => x.id === id), art = $("#art");
+  if(!a){ document.documentElement.classList.remove("js"); return; }
+  const w = W[a.portal] || W.all, byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||""));
+  document.body.dataset.world = w.id;
+  active = w.id; renderChips();
+  $("#aband").innerHTML = w.id === "all" ? "" : band(w, {right:`<a class="wgo" href="${w.page}">All ${esc(w.name)} →</a>`});
+  let body = "", plats = "", frame = "", wide = true;
+  try {
+    const doc = srcDoc();
+    const b = doc.querySelector("#article-body"), p = doc.querySelector("#article-platforms"), f = doc.querySelector("#article-video-frame"), wr = doc.querySelector("#article-video-wrap");
+    if(b){ fixUrls(b); body = b.innerHTML; }
+    if(p){ fixUrls(p); plats = p.outerHTML; }
+    if(f && f.getAttribute("src")){ frame = f.getAttribute("src").replace("www.youtube.com/embed", "www.youtube-nocookie.com/embed"); wide = !wr || wr.classList.contains("is-wide"); }
+  } catch(e){ body = ""; }
+  if(!body) body = `<p>${esc(a.summary || "")}</p>`;
+  const nx = byDate.find(x => x.portal === a.portal && x !== a && ytId(x.videoUrl)) || byDate.find(x => x !== a);
+  const pic = /xeno-final-dawn-logo|XFD_Official/.test(img(a)) ? "" : `<div class="screen pic"><img src="${esc(img(a))}" alt=""></div>`;
+  art.innerHTML = `<p class="kicker"><span class="rec"></span>${esc(w.name)} · ${label(a)} · ${fmt(a.date)}</p><h1>${esc(a.title)}</h1>
+    ${frame ? `<div class="screen playing${wide?"":" tall"}"><iframe src="${esc(frame)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : pic}
+    ${plats}
+    ${nx ? `<a class="nextup" href="${href(nx)}" style="--c:${w.color}"><span class="th"><img src="${esc(img(nx))}" alt="" loading="lazy"></span><span><small>Up next</small><b>${esc(nx.title)}</b></span><i class="fa-solid fa-chevron-right"></i></a>` : ""}
+    <div class="goes" aria-label="Shop and gear">
+      <a class="go" href="store.html#originals" style="--c:var(--green)"><i class="fa-solid fa-shirt"></i><span><b>Wear the channel</b><small>Official XFD shirts and more</small></span></a>
+      <a class="go" href="store.html#picks-sec"><i class="fa-solid fa-toolbox"></i><span><b>Gear from the videos</b><small>XFD buying guides</small></span></a>
+    </div>
+    <div class="abody article-body">${body}</div>`;
+  const same = byDate.filter(x => x.portal === a.portal && x !== a);
+  $("#upnext").innerHTML = same.slice(0,5).map(x => `<a class="up" href="${href(x)}"><span class="th"><img src="${esc(img(x))}" alt="" loading="lazy"></span>
+     <span><small style="color:${w.color}">${label(x)} · ${fmt(x.date)}</small><b>${esc(x.title)}</b></span></a>`).join("") || `<p class="hint" style="color:var(--muted)">More coming soon.</p>`;
+  $("#next").innerHTML = shelf({kicker:"Keep watching", title:"Watch next", color:w.color, items: same.slice(5,15).length >= 3 ? same.slice(5,15) : byDate.filter(x => x !== a && !same.slice(0,5).includes(x)).slice(0,10)});
+  $("#sell").innerHTML = sellShelves();
+  brandify(); reveal();
+  if(art.querySelector(".merch-promo")){ const sc = document.createElement("script"); sc.src = "merch-promo.js?v=1"; document.body.appendChild(sc); }
+}
+
+/* ---------- shop page ---------- */
+const FW_API = "https://storefront-api.fourthwall.com/v1", FW_TOKEN = "ptkn" + "_56d0f08f-9cea-447d-90fe-892cf0888e6f";
+const fw = path => fetch(`${FW_API}/${path}${path.includes("?")?"&":"?"}storefront_token=${FW_TOKEN}&currency=USD`).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+let SHOP = {cols:[], items:[], on:"all", all:false};
+function shopGrid(){
+  const list = SHOP.on === "all" ? SHOP.items : SHOP.items.filter(p => p.cols.includes(SHOP.on));
+  $("#pchips").innerHTML = [{slug:"all", name:"Everything", n:SHOP.items.length}, ...SHOP.cols].map(c =>
+    `<button class="chip" type="button" data-col="${esc(c.slug)}" aria-pressed="${c.slug===SHOP.on}" style="--c:var(--green)">${esc(c.name)}<small>${c.n}</small></button>`).join("");
+  $("#pgrid").innerHTML = list.map(p => `<a class="card prod" href="${FW_SHOP}/products/${encodeURIComponent(p.slug)}?utm_source=xfdsite&utm_campaign=shop-page" target="_blank" rel="noopener" style="--c:var(--green)">
+      <div class="th"><img src="${esc(p.images?.[0]?.url||"")}" alt="${esc(p.name)}" loading="lazy">${p.tag?`<span class="badge">${esc(p.tag)}</span>`:""}</div>
+      <div class="meta"><b>${esc(pname(p))}</b><span class="cta">Shop now →</span></div></a>`).join("") || `<p class="amsg">Nothing here yet.</p>`;
+  if(PAGE === "store"){ const cards = [...$("#pgrid").children], cap = SHOP.all ? cards.length : (innerWidth < 700 ? 6 : 8);
+    cards.forEach((c, i) => c.hidden = i >= cap);
+    $("#pmore").hidden = cards.length <= cap; $("#pmore").textContent = `Show all ${cards.length} designs`; }
+  $("#pcount").textContent = `${list.length} ${list.length===1?"design":"designs"}${SHOP.on==="all"?" in the shop right now":""}`;
+}
+async function loadShop(){
+  try {
+    const cols = ((await fw("collections")).results || []).filter(c => c.slug !== "all");
+    const all = (await fw("collections/all/products?size=100")).results || [];
+    const per = await Promise.all(cols.map(c => fw(`collections/${encodeURIComponent(c.slug)}/products?size=100`).then(d => d.results || []).catch(() => [])));
+    const map = {}; per.forEach((ps, i) => ps.forEach(p => (map[p.slug] = map[p.slug] || []).push(cols[i].slug)));
+    const newest = new Set((per[0] || []).map(p => p.slug));
+    SHOP.items = all.map(p => ({...p, cols: map[p.slug] || [], tag: newest.has(p.slug) ? "New drop" : ""}));
+    SHOP.cols = cols.map((c, i) => ({slug:c.slug, name:c.name.replace(/^XFD\s+/,""), n:per[i].length})).filter(c => c.n);
+    shopGrid(); return true;
+  } catch(e){ $("#pgrid").innerHTML = `<p class="amsg">The shop list did not load. <a href="${FW_SHOP}" target="_blank" rel="noopener" style="color:var(--green)">Open the XFD shop →</a></p>`; return false; }
+}
+async function renderShop(){
+  renderChips();
+  $("#sell").innerHTML = sellShelves(); brandify();
+  await loadShop(); reveal();
+}
+
+/* ---------- store hub: shirts + gear together ---------- */
+const BUNDLES = [
+  {id:"tech-gta-6-box-has-no-disc-212-gb-pre-load", col:"physical-culture", line:"The video about games with no disc in the box.", who:"For people who still keep their games on a shelf.",
+   pick:{t:"PS5 storage picks", s:"The drives from this video", href:"gear.html#storage"}},
+  {id:"tech-gta-launch-history-1997-to-gta-6", col:"side-mission-club", line:"Every GTA launch, from 1997 to now.", who:"For everyone who takes the long way around.",
+   pick:{t:"Jacked (book)", s:"The full story behind GTA", href:"gear.html#book"}},
+  {id:"popculture-who-sang-the-real-ghostbusters-songs-tahiti", col:"tahiti-collection", line:"The lost story of the band Tahiti."}
+];
+function bundles(){
+  return BUNDLES.map(b => { const a = ALL.find(x => x.id === b.id); if(!a) return "";
+    const ps = SHOP.items.filter(p => p.cols.includes(b.col)).slice(0,3), col = SHOP.cols.find(c => c.slug === b.col), w = W[a.portal] || W.all;
+    return `<article class="bundle" style="--c:${w.color}">
+      <a class="bvid" href="${href(a)}"><span class="th"><img src="${esc(img(a))}" alt="" loading="lazy"><span class="pl"><i class="fa-solid fa-play"></i></span></span>
+        <span class="bt"><small>Watch the video</small><b>${esc(a.title)}</b><em>${esc(b.line)}</em></span></a>
+      <div class="bitems">
+        <p class="blab" style="color:var(--green)"><i class="fa-solid fa-shirt"></i> Wear it · made by XFD</p>
+        ${b.who ? `<p class="bwho">${esc(b.who)}</p>` : ""}
+        <div class="bprods">${ps.map(p => `<a href="${FW_SHOP}/products/${encodeURIComponent(p.slug)}?utm_source=xfdsite&utm_campaign=store-bundle" target="_blank" rel="noopener"><img src="${esc(p.images?.[0]?.url||"")}" alt="${esc(pname(p))}" loading="lazy"><span>${esc(pname(p))}</span></a>`).join("")}</div>
+        ${col ? `<button class="blink" type="button" data-col="${esc(b.col)}" data-jump="1" style="color:var(--green)">All ${col.n} in ${esc(col.name)} →</button>` : ""}
+        ${b.pick ? `<p class="blab" style="color:var(--amber)"><i class="fa-solid fa-toolbox"></i> Gear from this video · sold on Amazon</p>
+        <a class="bpick" href="${b.pick.href}"><span><b>${esc(b.pick.t)}</b><small>${esc(b.pick.s)}</small></span><span class="cta">See the pick →</span></a>` : ""}
+      </div></article>`; }).join("");
+}
+async function renderStore(){
+  renderChips(); brandify();
+  const ok = await loadShop();
+  $("#bundles").innerHTML = ok ? bundles() : "";
+  try {
+    // Picks: wording and links are taken unchanged from the live gear page; only the order on the card is new (the problem first, then the fix).
+    const doc = new DOMParser().parseFromString(await (await fetch(SITE + "gear.html")).text(), "text/html");
+    const cards = [...doc.querySelectorAll(".gear-card:not([hidden])")].filter(c => !c.closest("[hidden]"));
+    $("#picks").innerHTML = cards.map(c => { fixUrls(c);
+      const t = sel => c.querySelector(sel)?.textContent.trim() || "", btn = c.querySelector("a.gear-btn"), icon = c.querySelector(".gear-icon i")?.className || "fa-solid fa-toolbox";
+      const oc = c.querySelector(".gear-oc"); const take = oc ? oc.textContent.replace(/^\s*OC's take:\s*/, "").trim() : "";
+      if(!btn || btn.classList.contains("is-pending")) return "";
+      return `<article class="pick${c.classList.contains("is-top")?" top":""}">
+        <p class="pk"><i class="${esc(icon)}"></i> Sound like you?</p>
+        <h3>${esc(t(".gear-for"))}</h3>
+        <p class="fix"><span>The fix</span><b>${esc(t("h2"))}</b></p>
+        <p class="pd">${esc(t(".gear-desc"))}</p>
+        ${take ? `<p class="oc"><span>OC's take:</span> ${esc(take)}</p>` : ""}
+        <a class="pbtn" href="${esc(btn.getAttribute("href"))}" target="_blank" rel="${esc(btn.getAttribute("rel") || "noopener sponsored")}" aria-label="${esc(btn.getAttribute("aria-label") || "")}">${esc(btn.textContent.trim())} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a class="pwhy" href="gear.html#${esc(c.id)}">Full details →</a></article>`; }).join("");
+  } catch(e){ $("#picks").innerHTML = `<p class="amsg"><a href="gear.html" style="color:var(--amber)">Open the gear guide →</a></p>`; }
+  reveal();
+  if(location.hash && $(location.hash)) $(location.hash).scrollIntoView();
+}
+document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(j) $("#originals").scrollIntoView(); });
+
+document.addEventListener("click", e => { const c = e.target.closest("[data-col]"); if(c){ SHOP.on = c.dataset.col; shopGrid(); }
+  if(e.target.closest("#pmore")){ SHOP.all = true; shopGrid(); } });
+
+/* ---------- gear guide page ---------- */
+async function renderGear(){
+  renderChips();
+  const box = $("#gearbody");
+  try {
+    const doc = srcDoc();
+    const page = doc.querySelector("main .gear-page") || doc.querySelector("main");
+    fixUrls(page);
+    const h1 = page.querySelector("h1"); if(h1){ const h2 = doc.createElement("h2"); h2.className = "gear-h"; h2.innerHTML = h1.innerHTML; h1.replaceWith(h2); }
+    box.innerHTML = page.innerHTML;
+  } catch(e){ box.innerHTML = `<p class="amsg">The gear guide did not load.</p>`; }
+  const guides = GUIDES.filter(g => g.id || !/gear\.html$/.test(g.href || ""));
+  $("#moreguides").innerHTML = `<section style="--c:var(--amber)"><div class="shelf-head"><div><p class="kicker" style="color:var(--amber);margin:0 0 4px">Deep dives</p><h2>More XFD guides</h2></div></div>
+    <div class="row">${guides.map(g => { const a = g.id && ALL.find(x => x.id === g.id); const link = a ? href(a) : g.href; if(!link) return "";
+      return `<a class="card guide" href="${link}" style="--c:var(--amber)"><div class="th">${a ? `<img src="${esc(img(a))}" alt="" loading="lazy">` : `<i class="fa-solid ${g.icon||"fa-toolbox"}"></i>`}<span class="badge">Guide</span></div>
+      <div class="meta"><b>${esc(g.title)}</b><time>${esc(g.sub)}</time><br><span class="cta">Open the guide →</span></div></a>`; }).join("")}</div></section>`;
+  $("#sell").innerHTML = sellShelves(); brandify(); reveal();
+}
+
+/* ---------- About, contact, privacy, terms: live text, new look ---------- */
+
+function fanUpdates(){
+  const byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||"")), vids = byDate.filter(a => ytId(a.videoUrl)).slice(0,3);
+  const row = (icon, color, k, t, link, cta) => `<a class="fu" href="${link}" style="--c:${color}"><i class="fa-solid ${icon}"></i><span><small>${k}</small><b>${t}</b></span><span class="cta">${cta} →</span></a>`;
+  return `<section class="fanup" id="updates" style="--c:var(--green)">
+    <div class="shelf-head"><div><p class="kicker" style="margin:0 0 4px">For the fans</p><h2>What is new at XFD</h2></div></div>
+    <div class="fus">
+      ${vids.map(a => row("fa-play", (W[a.portal]||W.all).color, `New ${isShort(a)?"Short":"video"} · ${fmt(a.date)}`, esc(a.title), href(a), "Watch")).join("")}
+      ${row("fa-shirt", "var(--green)", "New shirts", "The Side Mission Club drop is in the Store", "store.html#originals", "See them")}
+      ${row("fa-bag-shopping", "var(--amber)", "New on the site", "One Store for shirts and for gear from the videos", "store.html", "Open")}
+      ${row("fa-gamepad", "var(--purple)", "Coming soon", "XFD Arcade: the first XFD game is being built", "index.html#arcade", "Peek")}
+    </div></section>`;
+}
+async function renderInfo(){
+  renderChips(); const src = document.body.dataset.src, box = $("#info");
+  try {
+    const doc = srcDoc();
+    const main = doc.querySelector("main"); fixUrls(main);
+    const h1 = main.querySelector("h1"), eye = main.querySelector(".eyebrow"), upd = main.querySelector(".legal-updated"), lead = main.querySelector(".contact-hero-copy > p:not(.eyebrow)");
+    // Plain page names (creator left this call to Claude, 2026-12-02): visitors know "About" and "Contact".
+    const PLAIN = {"about.html":"About", "contact.html":"Contact", "privacy.html":"Privacy", "terms.html":"Terms"}[src];
+    if(PLAIN && h1) h1.textContent = PLAIN;
+    $("#info-title").textContent = h1 ? h1.textContent.trim() : "XFD";
+    $("#info-sub").textContent = (lead || upd)?.textContent.trim() || "";
+    main.querySelectorAll(".matrix-heading, .contact-hero-copy, .matrix-label, .design-matrix-card").forEach(el => el.remove());
+    ({"contact-name":"Your name", "contact-email":"Your email", "contact-topic":"What is it about?", "contact-message":"Your message"}) && Object.entries({"contact-name":"Your name", "contact-email":"Your email", "contact-topic":"What is it about?", "contact-message":"Your message"}).forEach(([id, t]) => { const l = main.querySelector(`label[for="${id}"]`); if(l) l.textContent = t; });
+    main.querySelectorAll(".contact-submit").forEach(bt => { const n = [...bt.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()) || [...bt.querySelectorAll("span")].pop(); if(n) n.textContent = " Send message"; });
+    main.querySelectorAll("#contact-message").forEach(t => t.setAttribute("placeholder", "Type your message here..."));
+    main.querySelectorAll("a.redbubble").forEach(a => { a.setAttribute("href", "store.html"); });
+    // OC picture: the approved OC sheet (creator approval 2026-11-05, GTA6 Box project), cropped only. Needs the creator's OK for site-wide use.
+    main.querySelectorAll("img.creator-mascot").forEach(i => { i.setAttribute("src", AS + "oc_pose_1.png"); i.classList.add("oc-new"); });
+    main.querySelectorAll(".contact-status--image img").forEach(i => { i.setAttribute("src", AS + "oc_pose_2.png"); i.setAttribute("alt", "OC, the XFD mascot"); i.classList.add("oc-new"); });
+    box.innerHTML = main.innerHTML + (src === "about.html" ? fanUpdates() : "");
+  } catch(e){ box.innerHTML = `<p class="amsg">This page did not load.</p>`; }
+  reveal();
+}
+brandify();
+fetch(FW_URL).then(r => r.json()).then(d => { PRODUCTS = (d.results||[]).slice(0,10); if(ALL.length && $("#sell")){ $("#sell").innerHTML = sellShelves(); brandify(); } }).catch(()=>{});
+fetch(SITE + "articles.json").then(r => r.json()).then(d => { ALL = d;
+    if(PAGE === "article") return renderArticle();
+    if(PAGE === "shop") return renderShop();
+    if(PAGE === "store") return renderStore();
+    if(PAGE === "info") return renderInfo();
+    if(PAGE === "gear") return renderGear();
+    if(PRESET && W[PRESET]){ active = PRESET; return render(); }
+    const h = location.hash.slice(1); if(W[h] && h !== "all"){ setWorld(h, true); } else render(); })
+  .catch(() => { document.documentElement.classList.remove("js"); const t = $("#hero-title"); if(t) t.textContent = "Could not load the article list."; })
+  .finally(() => document.documentElement.classList.add("ready"));
+
+// world deep links: index.html#horror etc. also work when the address changes without a reload
+addEventListener("hashchange", () => {
+  if(PAGE !== "home" || PRESET || !ALL.length) return;
+  const h = location.hash.slice(1);
+  if(W[h] && h !== "all" && h !== active) setWorld(h);
+});

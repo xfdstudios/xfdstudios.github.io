@@ -1,0 +1,72 @@
+<body class="hs1" data-page="info"{{ATTRS}}>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="XFD Studios home"><img src="assets/revamp/xfd_logo_trimmed.png" alt="XFD Studios"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Watch</a>
+      <a href="index.html#shorts">Shorts</a>
+      <a href="store.html">Store</a>
+      <a href="about.html">About</a>
+      <a class="play" href="index.html#arcade"><i class="fa-solid fa-gamepad"></i> Play</a>
+    </nav>
+    <div class="grow"></div>
+    <button class="searchbtn" id="open-search" type="button" aria-label="Search XFD"><i class="fa-solid fa-magnifying-glass"></i><span>Search videos and stories</span></button>
+  </div>
+</header>
+
+<div class="channels" id="worlds" aria-label="Pick a world">
+  <div class="chips" id="chips"></div>
+</div>
+
+<main class="wrap apage" id="top">
+  <section class="phero info" style="--c:var(--purple)" aria-labelledby="info-title">
+    <div class="fx"></div>
+    <img class="ilogo" src="assets/revamp/xfd_logo_trimmed.png" alt="XFD">
+    <h1 id="info-title">Loading…</h1>
+    <p class="sum" id="info-sub"></p>
+  </section>
+  <div class="info info-terms" id="info"><p class="amsg">Loading…</p></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="soc">
+      <a class="iconbtn" href="https://www.youtube.com/@Xenofinaldawn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      <a class="iconbtn" href="https://www.tiktok.com/@xenofinaldawn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+      <a class="iconbtn" href="https://www.instagram.com/xenofinaldawn/" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a class="iconbtn" href="https://www.facebook.com/XFDTV/" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+      <a class="iconbtn" href="https://www.threads.com/@xenofinaldawn" aria-label="Threads"><i class="fa-brands fa-threads"></i></a>
+    </div>
+    <nav aria-label="Site map">
+      <a href="about.html">About</a><a href="gear.html">Gear</a>
+      <a href="store.html">Store</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+    </nav>
+    <p>© 2026 XenoFinalDawn (XFD). All rights reserved.</p>
+  </div>
+</footer>
+
+<nav class="tabs" aria-label="Quick menu">
+  <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
+  <a href="index.html#shorts"><i class="fa-solid fa-bolt"></i>Shorts</a>
+  <a href="index.html#arcade" class="playtab"><i class="fa-solid fa-gamepad"></i>Play</a>
+  <a href="store.html"><i class="fa-solid fa-bag-shopping"></i>Store</a>
+  <button type="button" id="open-search2"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
+</nav>
+
+<div id="switch" aria-hidden="true"></div>
+
+<dialog id="search">
+  <div class="sbox">
+    <form class="sbar" method="dialog">
+      <label class="sr-only" for="q">Search videos and stories</label>
+      <input id="q" type="search" placeholder="Try: GTA 6, Evil Dead, Sonic…" autocomplete="off">
+      <button class="iconbtn" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button>
+    </form>
+    <div class="quick" id="quick"></div>
+    <div class="sres" id="sres"></div>
+  </div>
+</dialog>
+
+<script src="revamp.js?v=1"></script>
+</body>

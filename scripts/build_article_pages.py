@@ -85,7 +85,7 @@ STATIC_PAGES = [
     ("wrestling.html", "wrestling"),
     ("tech-gaming.html", "tech"),
     ("popculture.html", "popculture"),
-    ("shop.html", ""),
+    ("store.html", ""),
     ("about.html", ""),
     ("contact.html", ""),
     ("studio-dashboard.html", ""),

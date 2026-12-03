@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -49,7 +49,6 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
-    <link rel="stylesheet" href="styles.css">
 
     <!-- ============================================================
          UPDATE ME: featured video
@@ -67,208 +66,134 @@
       };
     </script>
     <script src="/analytics-consent.js?v=1" defer></script>
+    <!-- revamp:head -->
+    <script>document.documentElement.classList.add("js")</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bungee&family=Creepster&family=Pixelify+Sans:wght@700&display=swap">
+    <link rel="stylesheet" href="revamp.css?v=1">
+    <link rel="stylesheet" href="revamp-legacy.css?v=1">
+    <style>.js:not(.ready) #src{visibility:hidden;max-height:70vh;overflow:hidden}</style>
+    <!-- /revamp:head -->
   </head>
-  <body class="page-news">
-    <header class="site-header">
-      <a class="brand" href="index.html" aria-label="XenoFinalDawn home">
-        <img src="assets/xeno-final-dawn-logo.png" alt="XFD Studios — Xeno Final Dawn logo">
-      </a>
+  <body class="hs1" data-page="home">
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="XFD Studios home"><img src="assets/revamp/xfd_logo_trimmed.png" alt="XFD Studios"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#watch">Watch</a>
+      <a href="#shorts">Shorts</a>
+      <a href="store.html">Store</a>
+      <a href="about.html">About</a>
+      <a class="play" href="#arcade"><i class="fa-solid fa-gamepad"></i> Play</a>
+    </nav>
+    <div class="grow"></div>
+    <button class="searchbtn" id="open-search" type="button" aria-label="Search XFD"><i class="fa-solid fa-magnifying-glass"></i><span>Search videos and stories</span></button>
+  </div>
+</header>
 
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="index.html" aria-current="page"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>Feed</a>
-        <a href="about.html"><i class="fa-solid fa-microchip" aria-hidden="true"></i>Origin</a>
-        <a href="gear.html"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Gear</a>
-        <a href="shop.html"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>Shop</a>
-        <a href="contact.html"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Contact</a>
-      </nav>
+<div class="channels" id="worlds" aria-label="Pick a world">
+  <div class="chips" id="chips"></div>
+</div>
 
-      <div class="header-actions">
-        <div class="social-links" aria-label="Social links">
-          <a href="https://www.youtube.com/@Xenofinaldawn" aria-label="YouTube">
-            <i class="fa-brands fa-youtube" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.facebook.com/XFDTV/" aria-label="Facebook">
-            <i class="fa-brands fa-facebook" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.tiktok.com/@xenofinaldawn" aria-label="TikTok">
-            <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.instagram.com/xenofinaldawn/" aria-label="Instagram">
-            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.threads.com/@xenofinaldawn" aria-label="XFD Studios on Threads">
-            <i class="fa-brands fa-threads" aria-hidden="true"></i>
-          </a>
-          <!-- UPDATE ME: swap Redbubble URL for Fourthwall store URL when live -->
-          <a href="https://www.redbubble.com/people/Gr3at1/shop?asc=u" aria-label="Shop">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          </a>
+<main class="wrap" id="top">
+  <!-- NOW SHOWING -->
+  <section class="hero" id="watch" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div>
+        <div class="screen" id="screen">
+          <img id="hero-img" alt="">
+          <span class="osd">▶ PLAY&nbsp;&nbsp;CH 00</span>
+          <button class="bigplay" id="hero-play" type="button" aria-label="Play the newest video here"><i class="fa-solid fa-play"></i></button>
         </div>
-        <label class="search-shell">
-          <span class="sr-only">Search transmissions</span>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <input id="portal-search" type="search" placeholder="Search portal">
-        </label>
+        <p class="kicker" style="margin:16px 0 0"><span class="rec"></span><span id="hero-kicker">Now showing · newest video</span></p>
+        <h1 id="hero-title">Loading…</h1>
+        <p class="sum" id="hero-sum"></p>
+        <div class="btns">
+          <button class="btn primary" id="hero-play2" type="button"><i class="fa-solid fa-play"></i> Watch here</button>
+          <a class="btn" id="hero-read" href="#"><i class="fa-solid fa-book-open"></i> Read the story</a>
+          <a class="btn yt" id="hero-yt" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> YouTube</a>
+        </div>
+        <div class="goes" aria-label="Shop and gear">
+          <a class="go" href="store.html#originals" style="--c:var(--green)"><i class="fa-solid fa-shirt"></i><span><b>Wear the channel</b><small>Official XFD shirts and more</small></span></a>
+          <a class="go" href="store.html#picks-sec"><i class="fa-solid fa-toolbox"></i><span><b>Gear from the videos</b><small>XFD buying guides</small></span></a>
+        </div>
       </div>
-    </header>
+      <aside class="upnext" aria-label="Up next">
+        <h3>Up next</h3>
+        <div id="upnext"></div>
+      </aside>
+    </div>
+  </section>
 
-    <main>
-      <!-- ── 2.1 NOW PLAYING ─────────────────────────────────────── -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div
-          class="hero-banner"
-          style="--hero-banner-image: url('https://i3.ytimg.com/vi/vpBdZ3I8KCo/maxresdefault.jpg');"
-        >
-          <div class="hero-copy terminal-panel">
-            <div class="signal-mark" aria-hidden="true">
-              <img src="assets/xeno-final-dawn-logo.png" alt="">
-              <span>One portal. Infinite possibilities.</span>
-            </div>
-            <p class="eyebrow">Now playing // social transmissions</p>
-            <div class="hero-title-lockup">
-              <span>XenoFinalDawn</span>
-              <h1 id="hero-title" class="hero-slide-title">Latest from XFD</h1>
-            </div>
-            <p id="hero-slide-meta" class="hero-slide-meta">Fresh videos from across the XFD network.</p>
-            <div class="hero-actions">
-              <a class="button primary" id="featured-watch-link" href="https://www.youtube.com/@Xenofinaldawn">
-                <i class="fa-solid fa-play" aria-hidden="true"></i>
-                Watch now
-              </a>
-              <div class="hero-slide-nav" aria-label="Hero slideshow controls">
-                <button id="hero-prev" type="button" aria-label="Previous video">‹</button>
-                <span id="hero-count">1 / 1</span>
-                <button id="hero-next" type="button" aria-label="Next video">›</button>
-              </div>
-            </div>
-          </div>
+  <div id="shelves"></div>
+  <div id="sell"></div>
+  <div id="mid"></div>
 
-          <a class="latest-video-panel" href="https://www.youtube.com/@Xenofinaldawn" aria-label="Open the featured story">
-            <span class="tag">Now playing</span>
-            <span class="play-mark"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
-            <span class="latest-video-copy">
-              <strong>Latest from XFD</strong>
-              <small>Featured transmission</small>
-            </span>
-          </a>
+  <!-- ARCADE -->
+  <section id="arcade" aria-labelledby="arcade-title">
+    <div class="arcade">
+      <div class="art">
+        <img src="assets/revamp/arcade_placeholder.jpg" alt="Early look at the XFD game: a kid hero with a giant pencil in a cartoon jungle" loading="lazy">
+        <span class="ph">PLACEHOLDER ART · look test, not final</span>
+      </div>
+      <div class="txt">
+        <p class="coin">● INSERT COIN</p>
+        <h2 id="arcade-title">XFD Arcade</h2>
+        <p>The first XFD game is being built right now. It will play right here on the site: no download, no sign-up, works on your phone.</p>
+        <ul class="feat"><li>Free to play</li><li>Phone + computer</li><li>Beat your best time</li></ul>
+        <div class="btns">
+          <span class="btn primary" aria-disabled="true"><i class="fa-solid fa-gamepad"></i> Coming soon</span>
+          <a class="btn yt" href="https://www.youtube.com/@Xenofinaldawn" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Follow for launch day</a>
+          <a class="btn" href="store.html#originals"><i class="fa-solid fa-shirt" style="color:var(--green)"></i> Get the shirt</a>
         </div>
-      </section>
+      </div>
+    </div>
+  </section>
 
-      <!-- ── 2.2 CHARACTER SELECT ────────────────────────────────── -->
-      <section class="channels section-banner portal-banner" aria-labelledby="select-title">
-        <div class="section-heading">
-          <p class="eyebrow">Select your world // press start</p>
-          <h2 id="select-title">Choose a portal</h2>
-          <p>Step through to a world's full portal page.</p>
-        </div>
+  <div id="world-shelves"></div>
 
-        <div class="channel-grid">
-          <a class="channel-card horror" href="horror.html">
-            <span>// subject: evil_dead_lore</span>
-            <div class="channel-icon" aria-hidden="true"><i class="fa-solid fa-skull"></i></div>
-            <h3>Horror</h3>
-            <p>Unknown signals, genre history, and practical effects love.</p>
-            <b class="portal-enter">Enter portal →</b>
-          </a>
-          <a class="channel-card anime" href="anime.html">
-            <span>// edit_workflow: final_cut_pro</span>
-            <div class="channel-icon" aria-hidden="true"><i class="fa-solid fa-eye"></i></div>
-            <h3>Anime &amp; Manga</h3>
-            <p>Final bosses, power scaling, edits, and visual fire.</p>
-            <b class="portal-enter">Enter portal →</b>
-          </a>
-          <a class="channel-card wrestling" href="wrestling.html">
-            <span>// update: wwe_aew_news</span>
-            <div class="channel-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></div>
-            <h3>Wrestling</h3>
-            <p>Match energy, roster moments, and ringside commentary.</p>
-            <b class="portal-enter">Enter portal →</b>
-          </a>
-          <a class="channel-card tech" href="tech-gaming.html">
-            <span>// system: home_lab_status</span>
-            <div class="channel-icon" aria-hidden="true"><i class="fa-solid fa-gamepad"></i></div>
-            <h3>Gaming &amp; Tech</h3>
-            <p>Retro flags, console talk, gaming culture, and builds.</p>
-            <b class="portal-enter">Enter portal →</b>
-          </a>
-          <a class="channel-card popculture" href="popculture.html">
-            <span>// trending: pop_culture_radar</span>
-            <div class="channel-icon" aria-hidden="true"><i class="fa-solid fa-icons"></i></div>
-            <h3>Pop Culture</h3>
-            <p>Movies, music, celebs, trends, and what everyone is talking about.</p>
-            <b class="portal-enter">Enter portal →</b>
-          </a>
-        </div>
-      </section>
+</main>
 
-      <!-- ── 2.3 THE FEED ────────────────────────────────────────── -->
-      <section id="feed" class="transmissions section-banner uploads-banner" aria-labelledby="feed-title">
-        <div class="section-heading row">
-          <div>
-            <p class="eyebrow">The feed // every world, one stream</p>
-            <h2 id="feed-title">The Feed</h2>
-          </div>
-          <div class="filter-controls" aria-label="Filter the feed by world">
-            <button type="button" class="active" data-filter="all">All / Latest</button>
-            <button type="button" data-filter="horror">Horror</button>
-            <button type="button" data-filter="anime">Anime &amp; Manga</button>
-            <button type="button" data-filter="wrestling">Wrestling</button>
-            <button type="button" data-filter="tech">Gaming &amp; Tech</button>
-            <button type="button" data-filter="popculture">Pop Culture</button>
-          </div>
-        </div>
+<footer>
+  <div class="wrap">
+    <div class="soc">
+      <a class="iconbtn" href="https://www.youtube.com/@Xenofinaldawn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      <a class="iconbtn" href="https://www.tiktok.com/@xenofinaldawn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+      <a class="iconbtn" href="https://www.instagram.com/xenofinaldawn/" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a class="iconbtn" href="https://www.facebook.com/XFDTV/" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+      <a class="iconbtn" href="https://www.threads.com/@xenofinaldawn" aria-label="Threads"><i class="fa-brands fa-threads"></i></a>
+    </div>
+    <nav aria-label="Site map">
+      <a href="about.html">About</a><a href="gear.html">Gear</a>
+      <a href="store.html">Store</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+    </nav>
+    <p>© 2026 XenoFinalDawn (XFD). All rights reserved.</p>
+  </div>
+</footer>
 
-        <div class="feed-grid" id="feed-grid" aria-live="polite"></div>
+<nav class="tabs" aria-label="Quick menu">
+  <a href="#top" class="on"><i class="fa-solid fa-house"></i>Home</a>
+  <a href="#shorts"><i class="fa-solid fa-bolt"></i>Shorts</a>
+  <a href="#arcade" class="playtab"><i class="fa-solid fa-gamepad"></i>Play</a>
+  <a href="store.html"><i class="fa-solid fa-bag-shopping"></i>Store</a>
+  <button type="button" id="open-search2"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
+</nav>
 
-        <p id="empty-state" class="empty-state" hidden>No matching transmissions found.</p>
-      </section>
+<div id="switch" aria-hidden="true"></div>
 
+<dialog id="search">
+  <div class="sbox">
+    <form class="sbar" method="dialog">
+      <label class="sr-only" for="q">Search videos and stories</label>
+      <input id="q" type="search" placeholder="Try: GTA 6, Evil Dead, Sonic…" autocomplete="off">
+      <button class="iconbtn" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button>
+    </form>
+    <div class="quick" id="quick"></div>
+    <div class="sres" id="sres"></div>
+  </div>
+</dialog>
 
-      <!-- ── 2.5 SHOP TEASER (slideshow of both stores → shop.html) -->
-      <section id="shop" class="section-banner shop-section" aria-labelledby="shop-title">
-        <div class="section-heading">
-          <p class="eyebrow">Shop // official merch</p>
-          <h2 id="shop-title">The XFD Shop</h2>
-          <p>Original XFD merch from Fourthwall and Redbubble — swipe the drops, then dive into the full shop.</p>
-        </div>
-
-        <div class="shop-stage">
-          <button class="shop-nav prev" id="promo-prev" type="button" aria-label="Previous product">‹</button>
-          <div class="shop-slide" id="promo-slide" aria-live="polite">
-            <p class="design-loading">Loading the shop…</p>
-          </div>
-          <button class="shop-nav next" id="promo-next" type="button" aria-label="Next product">›</button>
-        </div>
-
-        <div class="shop-thumbs" id="promo-thumbs" aria-label="All products"></div>
-
-        <a class="button primary shop-promo-cta" href="shop.html">Shop the full collection →</a>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <nav class="footer-nav" aria-label="Site map">
-        <a href="index.html">Home</a>
-        <a href="horror.html">Horror</a>
-        <a href="anime.html">Anime &amp; Manga</a>
-        <a href="wrestling.html">Wrestling</a>
-        <a href="tech-gaming.html">Gaming &amp; Tech</a>
-        <a href="popculture.html">Pop Culture</a>
-        <a href="gear.html">Gear</a>
-        <a href="about.html">Origin</a>
-        <a href="shop.html">Shop</a>
-        <a href="contact.html">Contact</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-      </nav>
-      <p>© 2026 XenoFinalDawn (XFD). All rights reserved.</p>
-    </footer>
-
-    <script src="content-links.js?v=related-1"></script>
-    <script src="image-fit.js?v=1"></script>
-    <script src="app.js?v=pin-2"></script>
-    <script src="shop-promo.js"></script>
-  <script src="search.js?v=gear-3"></script>
-  <script src="halloween.js?v=5" defer></script>
-  </body>
+<script src="revamp.js?v=1"></script>
+</body>
 </html>

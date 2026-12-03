@@ -14,6 +14,8 @@ on:
       - article.html
       - portal-page.js
       - scripts/build_article_pages.py
+      - scripts/build_revamp.py
+      - scripts/revamp_shells/**
       - assets/ps5-storage-guide.html
   workflow_dispatch:
 
@@ -37,9 +39,14 @@ jobs:
       - name: Build article pages and sitemap
         run: python scripts/build_article_pages.py
 
+      # The first script writes the plain pages; this one puts them in the
+      # revamp design (same head and text, new page shell).
+      - name: Wrap pages in the revamp design
+        run: python scripts/build_revamp.py
+
       - name: Commit if changed
         run: |
-          git add -A articles sitemap.xml horror.html anime.html wrestling.html tech-gaming.html popculture.html
+          git add -A articles sitemap.xml horror.html anime.html wrestling.html tech-gaming.html popculture.html index.html store.html shop.html gear.html about.html contact.html privacy.html terms.html
           if git diff --cached --quiet; then
             echo "Article pages already up to date."
             exit 0

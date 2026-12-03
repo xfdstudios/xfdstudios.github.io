@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -165,7 +165,6 @@
     </script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
     <style>
       .article-main {
         max-width: 860px;
@@ -323,45 +322,39 @@
       .article-thread-btn[hidden] { display: none; }
     </style>
     <script src="/analytics-consent.js?v=1" defer></script>
+    <!-- revamp:head -->
+    <script>document.documentElement.classList.add("js")</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bungee&family=Creepster&family=Pixelify+Sans:wght@700&display=swap">
+    <link rel="stylesheet" href="revamp.css?v=1">
+    <link rel="stylesheet" href="revamp-legacy.css?v=1">
+    <style>.js:not(.ready) #src{visibility:hidden;max-height:70vh;overflow:hidden}</style>
+    <!-- /revamp:head -->
   </head>
-  <body class="page-news">
-    <header class="site-header">
-      <a class="brand" href="index.html" aria-label="XenoFinalDawn home">
-        <img src="assets/xeno-final-dawn-logo.png" alt="XFD Studios — Xeno Final Dawn logo">
-      </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="index.html"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>Feed</a>
-        <a href="about.html"><i class="fa-solid fa-microchip" aria-hidden="true"></i>Origin</a>
-        <a href="gear.html"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Gear</a>
-        <a href="shop.html"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>Shop</a>
-        <a href="contact.html"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Contact</a>
-      </nav>
-      <div class="header-actions">
-        <div class="social-links" aria-label="Social links">
-          <a href="https://www.youtube.com/@Xenofinaldawn" aria-label="YouTube">
-            <i class="fa-brands fa-youtube" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.facebook.com/XFDTV/" aria-label="Facebook">
-            <i class="fa-brands fa-facebook" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.tiktok.com/@xenofinaldawn" aria-label="TikTok">
-            <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.instagram.com/xenofinaldawn/" aria-label="Instagram">
-            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-          </a>
-          <a href="https://www.threads.com/@xenofinaldawn" aria-label="XFD Studios on Threads">
-            <i class="fa-brands fa-threads" aria-hidden="true"></i>
-          </a>
-          <!-- UPDATE ME: swap Redbubble URL for Fourthwall store URL when live -->
-          <a href="https://www.redbubble.com/people/Gr3at1/shop?asc=u" aria-label="Shop">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-          </a>
-        </div>
-      </div>
-    </header>
+  <body class="hs1" data-page="article" data-id="horror-evil-dead-burn-eyes">
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="XFD Studios home"><img src="assets/revamp/xfd_logo_trimmed.png" alt="XFD Studios"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Watch</a>
+      <a href="index.html#shorts">Shorts</a>
+      <a href="store.html">Store</a>
+      <a href="about.html">About</a>
+      <a class="play" href="index.html#arcade"><i class="fa-solid fa-gamepad"></i> Play</a>
+    </nav>
+    <div class="grow"></div>
+    <button class="searchbtn" id="open-search" type="button" aria-label="Search XFD"><i class="fa-solid fa-magnifying-glass"></i><span>Search videos and stories</span></button>
+  </div>
+</header>
 
-    <main class="article-main">
+<div class="channels" id="worlds" aria-label="Pick a world">
+  <div class="chips" id="chips"></div>
+</div>
+
+<main class="wrap apage" id="top">
+  <div id="aband"></div>
+  <div class="agrid">
+    <article class="art" id="art"><!--src:start--><div id="src" class="article-main">
       <a class="article-back" id="article-back-link" href="horror.html">
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         <span id="article-back-label">Back to Horror</span>
@@ -447,29 +440,53 @@
 <ul><li><a href="https://www.youtube.com/shorts/5p-JBlGRFqY" target="_blank" rel="noopener">Watch the Evil Dead Burn leaks short</a></li><li><a href="articles/horror-evil-dead-burn-review-this-one-hits-different-and-not-how-yo.html">My Evil Dead Burn review</a></li><li><a href="articles/horror-book-of-the-dead.html">Not every Book of the Dead is the same kind of curse</a></li><li><a href="horror.html">More in the Horror portal</a></li><li><a href="shop.html#shop-showcase">XFD Store</a></li></ul>
         </div>
       </article>
-    </main>
+    </div><!--src:end--></article>
+    <aside class="upnext" aria-label="Up next"><h3>Up next in this world</h3><div id="upnext"></div></aside>
+  </div>
+  <div id="next"></div>
+  <div id="sell"></div>
+</main>
 
-    <footer class="site-footer">
-      <nav class="footer-nav" aria-label="Site map">
-        <a href="index.html">Home</a>
-        <a href="horror.html">Horror</a>
-        <a href="anime.html">Anime &amp; Manga</a>
-        <a href="wrestling.html">Wrestling</a>
-        <a href="tech-gaming.html">Gaming &amp; Tech</a>
-        <a href="popculture.html">Pop Culture</a>
-        <a href="gear.html">Gear</a>
-        <a href="about.html">Origin</a>
-        <a href="shop.html">Shop</a>
-        <a href="contact.html">Contact</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-      </nav>
-      <p>© 2026 XenoFinalDawn (XFD). All rights reserved.</p>
-    </footer>
+<footer>
+  <div class="wrap">
+    <div class="soc">
+      <a class="iconbtn" href="https://www.youtube.com/@Xenofinaldawn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      <a class="iconbtn" href="https://www.tiktok.com/@xenofinaldawn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+      <a class="iconbtn" href="https://www.instagram.com/xenofinaldawn/" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a class="iconbtn" href="https://www.facebook.com/XFDTV/" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+      <a class="iconbtn" href="https://www.threads.com/@xenofinaldawn" aria-label="Threads"><i class="fa-brands fa-threads"></i></a>
+    </div>
+    <nav aria-label="Site map">
+      <a href="about.html">About</a><a href="gear.html">Gear</a>
+      <a href="store.html">Store</a><a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+    </nav>
+    <p>© 2026 XenoFinalDawn (XFD). All rights reserved.</p>
+  </div>
+</footer>
 
-    <script src="content-links.js?v=related-1"></script>
-    <script src="search.js?v=gear-3"></script>
-    <script src="merch-promo.js?v=1" defer></script>
-    <script src="halloween.js?v=5" defer></script>
-  </body>
+<nav class="tabs" aria-label="Quick menu">
+  <a href="index.html"><i class="fa-solid fa-house"></i>Home</a>
+  <a href="index.html#shorts"><i class="fa-solid fa-bolt"></i>Shorts</a>
+  <a href="index.html#arcade" class="playtab"><i class="fa-solid fa-gamepad"></i>Play</a>
+  <a href="store.html"><i class="fa-solid fa-bag-shopping"></i>Store</a>
+  <button type="button" id="open-search2"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
+</nav>
+
+<div id="switch" aria-hidden="true"></div>
+
+<dialog id="search">
+  <div class="sbox">
+    <form class="sbar" method="dialog">
+      <label class="sr-only" for="q">Search videos and stories</label>
+      <input id="q" type="search" placeholder="Try: GTA 6, Evil Dead, Sonic…" autocomplete="off">
+      <button class="iconbtn" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button>
+    </form>
+    <div class="quick" id="quick"></div>
+    <div class="sres" id="sres"></div>
+  </div>
+</dialog>
+
+<script src="revamp.js?v=1"></script>
+</body>
 </html>
