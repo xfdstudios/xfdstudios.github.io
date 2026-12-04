@@ -54,8 +54,8 @@
     <script src="/analytics-consent.js?v=2" defer></script>
     <!-- revamp:head -->
     <script>document.documentElement.classList.add("js")</script>
-    <link rel="stylesheet" href="revamp.css?v=21">
-    <link rel="stylesheet" href="revamp-legacy.css?v=21">
+    <link rel="stylesheet" href="revamp.css?v=23">
+    <link rel="stylesheet" href="revamp-legacy.css?v=23">
     <style>.js:not(.ready) #src{visibility:hidden;max-height:70vh;overflow:hidden}</style>
     <!-- /revamp:head -->
   </head>
@@ -84,8 +84,9 @@
         <div class="screen" id="screen">
           <img id="hero-img" alt="">
           <span class="osd">▶ PLAY&nbsp;&nbsp;CH 00</span>
-          <button class="bigplay" id="hero-play" type="button" aria-label="Play the newest video here"><i class="fa-solid fa-play"></i></button>
+          <button class="bigplay" id="hero-play" type="button" aria-label="Play this video here"><i class="fa-solid fa-play"></i></button>
         </div>
+        <div class="hdots" id="hero-dots" aria-label="Recent videos"></div>
         <p class="kicker" style="margin:16px 0 0"><span class="rec"></span><span id="hero-kicker">Now showing · newest video</span></p>
         <h1 id="hero-title">Loading…</h1>
         <p class="sum" id="hero-sum"></p>
@@ -285,6 +286,6 @@
   </div>
 </dialog>
 
-<script src="revamp.js?v=21"></script>
+<script src="revamp.js?v=23"></script>
 </body>
 </html>

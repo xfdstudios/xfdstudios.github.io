@@ -129,7 +129,9 @@ function renderChips(){
 function renderHero(a){
   const id = ytId(a.videoUrl);
   const him = $("#hero-img");   // gone while the video is playing: leave the player alone
-  if(him){ him.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; him.alt = a.title; }
+  if(him){ him.onerror = () => { him.onerror = null; him.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; };
+    him.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; him.alt = a.title;
+    him.classList.remove("in"); void him.offsetWidth; him.classList.add("in"); }
   $("#hero-title").textContent = a.title;
   $("#hero-sum").textContent = a.summary || "";
   $("#hero-kicker").textContent = `Now showing · ${fmt(a.date)}`;
@@ -143,14 +145,47 @@ function renderHero(a){
   if($("#hero-play")) $("#hero-play").onclick = play; if($("#hero-play2")) $("#hero-play2").onclick = play;
 }
 
+/* The top spot rotates through the five newest videos (the creator, Dec 4 2026).
+   It waits while a video is playing, while the pointer or keyboard is on it, when the tab is hidden,
+   when the visitor pressed Pause, and for visitors who turned motion off. */
+let heroList = [], heroIdx = 0, heroTimer = 0, heroHold = false, heroPaused = false;
+const HERO_MS = 7000;
+function showHero(i){
+  if(!heroList.length) return;
+  heroIdx = ((i % heroList.length) + heroList.length) % heroList.length;
+  renderHero(heroList[heroIdx]);
+  const rest = heroList.slice(heroIdx + 1).concat(heroList.slice(0, heroIdx));
+  $("#upnext").innerHTML = rest.map(a =>
+    `<a class="up" href="${href(a)}"><span class="th"><img src="${esc(img(a))}" alt="" loading="lazy"></span>
+     <span><small style="color:${(W[a.portal]||W.all).color}">${esc((W[a.portal]||W.all).name)}</small><b>${esc(a.title)}</b></span></a>`).join("");
+  const dots = $("#hero-dots"); if(!dots) return;
+  dots.innerHTML = heroList.map((a, n) => `<button type="button" class="hdot${n===heroIdx?" on":""}" data-hero="${n}" aria-label="Show video ${n+1} of ${heroList.length}: ${esc(a.title)}"${n===heroIdx?' aria-current="true"':""}></button>`).join("") +
+    `<button type="button" class="hpause" data-hero-pause aria-pressed="${heroPaused}" aria-label="${heroPaused?"Start":"Pause"} the rotation"><i class="fa-solid ${heroPaused?"fa-play":"fa-pause"}"></i></button>`;
+}
+function startHeroRotation(){
+  if(heroTimer) return;
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const box = $("#watch"); if(!box) return;
+  if(matchMedia("(hover:hover)").matches){ box.addEventListener("mouseenter", () => heroHold = true); box.addEventListener("mouseleave", () => heroHold = false); }
+  box.addEventListener("focusin", () => heroHold = true); box.addEventListener("focusout", () => heroHold = false);
+  box.addEventListener("click", e => {
+    const d = e.target.closest("[data-hero]"); if(d){ showHero(+d.dataset.hero); $(`#hero-dots [data-hero="${heroIdx}"]`)?.focus(); return; }
+    if(e.target.closest("[data-hero-pause]")){ heroPaused = !heroPaused; showHero(heroIdx); $("#hero-dots [data-hero-pause]")?.focus(); }
+  });
+  if(still){ heroPaused = true; showHero(heroIdx); }
+  heroTimer = setInterval(() => {
+    if(heroPaused || heroHold || document.hidden || heroList.length < 2) return;
+    if($("#screen.playing") || !box.offsetParent) return;
+    showHero(heroIdx + 1);
+  }, HERO_MS);
+}
+
 function render(){
   renderChips(); queueMicrotask(() => { brandify(); reveal(); });
   const byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||""));
-  const heroItem = byDate.find(isLong);
-  renderHero(heroItem);
-  $("#upnext").innerHTML = byDate.filter(a => isLong(a) && a !== heroItem).slice(0,4).map(a =>
-    `<a class="up" href="${href(a)}"><span class="th"><img src="${esc(img(a))}" alt="" loading="lazy"></span>
-     <span><small style="color:${(W[a.portal]||W.all).color}">${esc((W[a.portal]||W.all).name)}</small><b>${esc(a.title)}</b></span></a>`).join("");
+  heroList = byDate.filter(isLong).slice(0, 5);
+  const heroItem = heroList[0];   // shelves below still leave out the newest video
+  showHero(heroIdx); startHeroRotation();
 
   const top = $("#shelves"), bottom = $("#world-shelves");
   if(active !== "all"){
