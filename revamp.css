@@ -771,3 +771,8 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 .hpause{font-size:12px;color:#b9b6cc;margin-left:6px;border:1px solid var(--line)}
 .hpause:hover{color:#fff}
 .hdot:focus-visible,.hpause:focus-visible{outline:2px solid #fff;outline-offset:1px}
+
+/* sound switch (Dec 4 2026) */
+.soundbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:.7rem .7rem .7rem 0;padding:.55rem .9rem;font:inherit;font-weight:700;color:#fff;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.soundbtn:hover{border-color:var(--green)}
+.soundbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}

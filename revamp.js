@@ -96,6 +96,29 @@ function reveal(){
   document.querySelectorAll("main section:not(.hero):not(.rv)").forEach(el => { el.classList.add("rv");
     if(el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); else io.observe(el); });
 }
+/* Sound effects (the creator, Dec 4 2026). Only ever played by a tap or click, never on their own.
+   Web Audio, so an iPhone on silent stays silent. The footer has a Sound on/off switch; the choice is remembered. */
+const SFX = { on: true, ctx: null, buf: {}, vol: {switch: .5, tap: .35}, files: {switch: "sfx/world-switch.mp3", tap: "sfx/tap.mp3"} };
+try { SFX.on = localStorage.getItem("xfd-sound") !== "off"; } catch(e){}
+function sfx(name){
+  if(!SFX.on) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    const ctx = SFX.ctx || (SFX.ctx = new AC()); if(ctx.state === "suspended") ctx.resume();
+    const play = b => { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = SFX.vol[name] || .4; src.buffer = b; src.connect(g); g.connect(ctx.destination); src.start(); };
+    if(SFX.buf[name]) return play(SFX.buf[name]);
+    fetch(AS + SFX.files[name]).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then(b => { SFX.buf[name] = b; play(b); }).catch(() => {});
+  } catch(e){}
+}
+function soundSwitch(){
+  const host = document.querySelector("footer .wrap, footer"); if(!host || $("#sound-toggle")) return;
+  const b = document.createElement("button"); b.type = "button"; b.id = "sound-toggle"; b.className = "soundbtn";
+  const paint = () => { b.setAttribute("aria-pressed", String(SFX.on)); b.innerHTML = `<i class="fa-solid ${SFX.on ? "fa-volume-high" : "fa-volume-xmark"}"></i> Sound ${SFX.on ? "on" : "off"}`; };
+  b.addEventListener("click", () => { SFX.on = !SFX.on; try { localStorage.setItem("xfd-sound", SFX.on ? "on" : "off"); } catch(e){} paint(); sfx("tap"); });
+  paint(); host.appendChild(b);
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", soundSwitch); else soundSwitch();
+
 function switchFx(w){
   if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const el = $("#switch"); el.style.setProperty("--c", w.color);
@@ -171,7 +194,7 @@ function startHeroRotation(){
   if(matchMedia("(hover:hover)").matches){ box.addEventListener("mouseenter", () => heroHold = true); box.addEventListener("mouseleave", () => heroHold = false); }
   box.addEventListener("focusin", () => heroHold = true); box.addEventListener("focusout", () => heroHold = false);
   box.addEventListener("click", e => {
-    const d = e.target.closest("[data-hero]"); if(d){ showHero(+d.dataset.hero); $(`#hero-dots [data-hero="${heroIdx}"]`)?.focus(); return; }
+    const d = e.target.closest("[data-hero]"); if(d){ sfx("tap"); showHero(+d.dataset.hero); $(`#hero-dots [data-hero="${heroIdx}"]`)?.focus(); return; }
     if(e.target.closest("[data-hero-pause]")){ heroPaused = !heroPaused; showHero(heroIdx); $("#hero-dots [data-hero-pause]")?.focus(); }
   });
   if(still){ heroPaused = true; showHero(heroIdx); }
@@ -216,7 +239,9 @@ const HOME_TITLE = PRESET ? "XFD Studios | Horror, Anime, Wrestling, Gaming & Po
 const worldUrl = id => id === "all" ? "./" : W[id].page;
 function setWorld(id, quiet, keepUrl){
   if(PAGE !== "home"){ try { sessionStorage.setItem("xfd-fx", id + "|" + Date.now()); } catch(e){}
-    location.href = id === "all" ? "index.html" : W[id].page; return; }
+    const go = () => { location.href = id === "all" ? "index.html" : W[id].page; };
+    if(SFX.on){ sfx("switch"); setTimeout(go, 260); } else go();   // a beat so the whoosh is heard before the page changes
+    return; }
   active = id; document.body.dataset.world = id;
   if(!keepUrl) history[quiet ? "replaceState" : "pushState"](null, "", worldUrl(id));
   document.title = id === "all" ? HOME_TITLE : W[id].name + " | XFD Studios";
@@ -226,8 +251,8 @@ function setWorld(id, quiet, keepUrl){
 }
 
 document.addEventListener("click", e => {
-  const chip = e.target.closest("[data-w]"); if(chip) return setWorld(PAGE === "home" && chip.dataset.w === active && chip.classList.contains("wtab") ? "all" : chip.dataset.w);
-  const more = e.target.closest("[data-more]"); if(more) return setWorld(more.dataset.more);
+  const chip = e.target.closest("[data-w]"); if(chip){ if(PAGE === "home") sfx("switch"); return setWorld(PAGE === "home" && chip.dataset.w === active && chip.classList.contains("wtab") ? "all" : chip.dataset.w); }
+  const more = e.target.closest("[data-more]"); if(more){ if(PAGE === "home") sfx("switch"); return setWorld(more.dataset.more); }
   if(e.target.closest("#dice")){ const a = ALL[Math.floor(Math.random()*ALL.length)]; location.href = href(a); }
   if(e.target.closest("#open-search, #open-search2")){ $("#search").showModal(); $("#q").focus(); search(""); }
   const qk = e.target.closest("[data-q]"); if(qk){ $("#q").value = qk.dataset.q; search(qk.dataset.q); }
