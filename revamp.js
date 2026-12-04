@@ -155,7 +155,8 @@ function renderHero(a){
   if(him){ // YouTube answers a missing big picture with a tiny gray one instead of an error: check the size too.
     const small = () => { him.onerror = him.onload = null; him.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; };
     him.onerror = small; him.onload = () => { if(him.naturalWidth <= 120) small(); };
-    him.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; him.alt = a.title;
+    // "poster" in articles.json: a sharp 16:9 picture kept on the site, for videos YouTube only serves a small picture for.
+    him.src = a.poster ? a.poster : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; him.alt = a.title;
     him.classList.remove("in"); void him.offsetWidth; him.classList.add("in"); }
   $("#hero-title").textContent = a.title;
   $("#hero-sum").textContent = a.summary || "";
@@ -251,6 +252,9 @@ function setWorld(id, quiet, keepUrl){
 }
 
 document.addEventListener("click", e => {
+  const pl = e.target.closest("[data-play]"); if(pl){ const src = pl.dataset.play, t = pl.dataset.title || "";
+    pl.removeAttribute("data-play"); pl.classList.add("playing");
+    pl.innerHTML = `<iframe src="${esc(src + (src.includes("?") ? "&" : "?") + "autoplay=1")}" title="${esc(t)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`; return; }
   const chip = e.target.closest("[data-w]"); if(chip){ if(PAGE === "home") sfx("switch"); return setWorld(PAGE === "home" && chip.dataset.w === active && chip.classList.contains("wtab") ? "all" : chip.dataset.w); }
   const more = e.target.closest("[data-more]"); if(more){ if(PAGE === "home") sfx("switch"); return setWorld(more.dataset.more); }
   if(e.target.closest("#dice")){ const a = ALL[Math.floor(Math.random()*ALL.length)]; location.href = href(a); }
@@ -297,7 +301,8 @@ async function renderArticle(){
   const nx = byDate.find(x => x.portal === a.portal && x !== a && ytId(x.videoUrl)) || byDate.find(x => x !== a);
   const pic = /xeno-final-dawn-logo|XFD_Official/.test(img(a)) ? "" : `<div class="screen pic"><img src="${esc(img(a))}" alt=""></div>`;
   art.innerHTML = `<p class="kicker"><span class="rec"></span>${esc(w.name)} · ${label(a)} · ${fmt(a.date)}</p><h1>${esc(a.title)}</h1>
-    ${frame ? `<div class="screen playing${wide?"":" tall"}"><iframe src="${esc(frame)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : pic}
+    ${frame && a.poster ? `<div class="screen${wide?"":" tall"}" data-play="${esc(frame)}" data-title="${esc(a.title)}"><img src="${esc(a.poster)}" alt="${esc(a.title)}"><button class="bigplay" type="button" aria-label="Play this video here"><i class="fa-solid fa-play"></i></button></div>`
+      : frame ? `<div class="screen playing${wide?"":" tall"}"><iframe src="${esc(frame)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : pic}
     ${plats}
     ${nx ? `<a class="nextup" href="${href(nx)}" style="--c:${w.color}"><span class="th"><img src="${esc(img(nx))}" alt="" loading="lazy"></span><span><small>Up next</small><b>${esc(nx.title)}</b></span><i class="fa-solid fa-chevron-right"></i></a>` : ""}
     <div class="goes" aria-label="Shop and gear">
@@ -463,7 +468,7 @@ async function renderInfo(){
 }
 brandify();
 fetch(FW_URL).then(r => r.json()).then(d => { PRODUCTS = (d.results||[]).slice(0,10); if(ALL.length && $("#sell")){ $("#sell").innerHTML = sellShelves(); brandify(); } }).catch(()=>{});
-fetch(SITE + "articles.json").then(r => r.json()).then(d => { ALL = d;
+fetch(SITE + "articles.json", {cache: "no-cache"}).then(r => r.json()).then(d => { ALL = d;
     if(PAGE === "article") return renderArticle();
     if(PAGE === "shop") return renderShop();
     if(PAGE === "store") return renderStore();
