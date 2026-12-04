@@ -166,9 +166,16 @@ function brandify(){
   document.querySelectorAll(".shelf-head h2, .arcade h2, .phero h1, #info h2").forEach(h => { if(h.querySelector(".xfd")) return;
     h.innerHTML = h.innerHTML.replace(/\bXFD\b/, '<span class="xfd"><img src="' + AS + 'xfd_logo_trimmed.png" alt="XFD"><span class="t">XFD</span></span>'); });
 }
-function setWorld(id, quiet){
-  if(PAGE !== "home" || PRESET){ location.href = id === "all" ? "index.html" : W[id].page; return; }
-  active = id; document.body.dataset.world = id; history.replaceState(null, "", id === "all" ? location.pathname : "#" + id);
+/* World cards work the same on the home page and on a world page (the creator, Dec 4 2026): the world switches in place,
+   the address becomes that world's own page, the lit card again goes back to all worlds, and Back steps through them.
+   On other pages (articles, store, info) a card opens that world's page. */
+const HOME_TITLE = PRESET ? "XFD Studios | Horror, Anime, Wrestling, Gaming & Pop Culture" : document.title;
+const worldUrl = id => id === "all" ? "./" : W[id].page;
+function setWorld(id, quiet, keepUrl){
+  if(PAGE !== "home"){ location.href = id === "all" ? "index.html" : W[id].page; return; }
+  active = id; document.body.dataset.world = id;
+  if(!keepUrl) history[quiet ? "replaceState" : "pushState"](null, "", worldUrl(id));
+  document.title = id === "all" ? HOME_TITLE : W[id].name + " | XFD Studios";
   switchFx(W[id]); render();
   if(quiet) return;
   if(id!=="all") $("#shelves").scrollIntoView(); else window.scrollTo({top:0});
@@ -400,15 +407,21 @@ fetch(SITE + "articles.json").then(r => r.json()).then(d => { ALL = d;
 
 // world deep links: index.html#horror etc. also work when the address changes without a reload
 addEventListener("hashchange", () => {
-  if(PAGE !== "home" || PRESET || !ALL.length) return;
+  if(PAGE !== "home" || !ALL.length) return;
   const h = location.hash.slice(1);
-  if(W[h] && h !== "all" && h !== active) setWorld(h);
+  if(W[h] && h !== "all" && h !== active) setWorld(h, true);
+});
+// Back and Forward step through the worlds you picked.
+addEventListener("popstate", () => {
+  if(PAGE !== "home" || !ALL.length || W[location.hash.slice(1)]) return;
+  const file = location.pathname.split("/").pop(), w = WORLDS.find(x => x.page === file), id = w ? w.id : "all";
+  if(id !== active) setWorld(id, true, true);
 });
 
 /* Home, Shorts, Play: these leave the picked world, then go to their spot (Codex review, Dec 3 2026). */
 function goSpot(hash){ const el = hash === "#top" ? null : document.querySelector(hash); if(el) el.scrollIntoView({behavior:"instant", block:"start"}); else scrollTo({top:0, behavior:"instant"}); }
-document.addEventListener("click", e => { const a = e.target.closest('a[href="#top"], a[href="#shorts"], a[href="#arcade"], a[href="#watch"]');
-  if(!a || PAGE !== "home" || PRESET) return;
-  e.preventDefault(); const hash = a.getAttribute("href");
-  if(active !== "all"){ active = "all"; document.body.dataset.world = "all"; render(); }
-  history.replaceState(null, "", hash === "#top" ? location.pathname : hash); goSpot(hash); setTimeout(() => goSpot(hash), 350); });
+document.addEventListener("click", e => { const a = e.target.closest('a[href="#top"], a[href="#shorts"], a[href="#arcade"], a[href="#watch"], a[href="index.html"], a[href="index.html#shorts"], a[href="index.html#arcade"], a[href="index.html#watch"]');
+  if(!a || PAGE !== "home") return;
+  e.preventDefault(); const hash = a.getAttribute("href").replace(/^index\.html/, "") || "#top";
+  if(active !== "all"){ active = "all"; document.body.dataset.world = "all"; document.title = HOME_TITLE; render(); }
+  history.pushState(null, "", "./" + (hash === "#top" ? "" : hash)); goSpot(hash); setTimeout(() => goSpot(hash), 350); });
