@@ -110,9 +110,12 @@ function switchFx(w){
 function renderChips(){
   // v15: one slim row, five worlds only. Home = logo / Home tab; Store = Store tab; Surprise me lives in Search.
   const SHORT = {horror:"Horror", anime:"Anime", wrestling:"Wrestling", tech:"Gaming", popculture:"Pop Culture"};
-  document.querySelectorAll(".tabs a, .tabs button").forEach(t => t.classList.remove("on"));
+  document.querySelectorAll(".tabs a, .tabs button").forEach(t => { t.classList.remove("on"); t.removeAttribute("aria-current"); });
   const tabOn = PAGE === "home" ? '.tabs a[href="#top"], .tabs a[href="index.html"]' : PAGE === "store" ? '.tabs a[href^="store.html"]' : null;
-  if(tabOn) document.querySelector(tabOn)?.classList.add("on");
+  if(tabOn){ const t = document.querySelector(tabOn); if(t){ t.classList.add("on"); t.setAttribute("aria-current", "page"); } }
+  // Top bar shows the page you are on, the same way the bottom bar does.
+  const here = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".enav a").forEach(a => { const on = a.getAttribute("href") === here; a.classList.toggle("on", on); if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   $("#chips").innerHTML = WORLDS.filter(w => w.id !== "all").map(w => `<button class="chip wtab" type="button" data-w="${w.id}" aria-pressed="${w.id===active}" aria-label="${w.name}" style="--c:${w.color}">
       <i class="fa-solid ${w.icon}"></i><span>${SHORT[w.id]}</span></button>`).join("");
 }
