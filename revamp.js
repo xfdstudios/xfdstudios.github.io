@@ -116,8 +116,14 @@ function renderChips(){
   // Top bar shows the page you are on, the same way the bottom bar does.
   const here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".enav a").forEach(a => { const on = a.getAttribute("href") === here; a.classList.toggle("on", on); if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  $("#chips").innerHTML = WORLDS.filter(w => w.id !== "all").map(w => `<button class="chip wtab" type="button" data-w="${w.id}" aria-pressed="${w.id===active}" aria-label="${w.name}" style="--c:${w.color}">
+  const chips = $("#chips");
+  if (!chips.childElementCount) {
+    chips.innerHTML = WORLDS.filter(w => w.id !== "all").map(w => `<button class="chip wtab" type="button" data-w="${w.id}" aria-label="${w.name}" style="--c:${w.color}">
       <i class="fa-solid ${w.icon}"></i><span>${SHORT[w.id]}</span></button>`).join("");
+  }
+  chips.querySelectorAll(".wtab").forEach(chip => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.w === active));
+  });
 }
 
 function renderHero(a){

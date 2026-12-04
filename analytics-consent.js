@@ -6,7 +6,7 @@
   const KEY = 'xfd-analytics-consent-v1';
   const TTL = 180 * 86400000;
   let loaded = false;
-  let panel, settings;
+  let panel, returnFocus;
   window['ga-disable-' + ID] = true;
   function read() {
     try {
@@ -65,17 +65,26 @@
       panel.querySelector('[data-status]').textContent = 'Your browser could not save this choice. Analytics stays off.';
       return;
     }
-    panel.hidden = true;
-    settings.focus();
+    dismiss();
     if (choice === 'accepted') start();
     else if (loaded) location.reload(); // Unload all Google timers/listeners after withdrawal.
   }
-  function show() { panel.hidden = false; panel.querySelector('button').focus(); }
+  function dismiss() {
+    panel.hidden = true;
+    if (returnFocus?.isConnected) returnFocus.focus({preventScroll: true});
+    returnFocus = null;
+  }
+  function show(event) {
+    const trigger = event?.currentTarget || document.activeElement;
+    if (trigger && !panel.contains(trigger)) returnFocus = trigger;
+    panel.hidden = false;
+    panel.querySelector('button').focus({preventScroll: true});
+  }
   function init() {
     const style = document.createElement('style');
-    style.textContent = '.xfd-consent{position:fixed;bottom:1rem;left:1rem;right:1rem;max-width:40rem;margin:auto;z-index:10000;background:#111b2a;color:#fff;border:2px solid #6bbfff;border-radius:12px;padding:1rem;box-shadow:0 4px 24px #0008;font:16px/1.5 system-ui}.xfd-consent[hidden]{display:none}.xfd-consent p{margin:.4rem 0 .8rem}.xfd-consent a{color:#a7d9ff}.xfd-consent-buttons{display:flex;gap:.75rem;flex-wrap:wrap}.xfd-consent button,.xfd-analytics-settings{font:inherit;cursor:pointer;border:2px solid #92cfff;border-radius:6px;padding:.55rem .8rem;background:#152e46;color:#fff}.xfd-consent button:focus-visible,.xfd-analytics-settings:focus-visible{outline:3px solid #fff;outline-offset:3px}.xfd-analytics-settings{margin:.7rem}';
+    style.textContent = '.xfd-consent{position:fixed;bottom:var(--xfd-consent-bottom,1rem);left:1rem;right:1rem;max-width:40rem;max-height:calc(100vh - var(--xfd-consent-bottom,1rem) - 1rem);max-height:calc(100dvh - var(--xfd-consent-bottom,1rem) - 1rem);box-sizing:border-box;overflow:auto;margin:auto;z-index:10000;background:#111b2a;color:#fff;border:2px solid #6bbfff;border-radius:12px;padding:1rem;box-shadow:0 4px 24px #0008;font:16px/1.5 system-ui}.xfd-consent[hidden]{display:none}.xfd-consent p{margin:.4rem 0 .8rem}.xfd-consent a{color:#a7d9ff}.xfd-consent-buttons{display:flex;gap:.75rem;flex-wrap:wrap}.xfd-consent button,.xfd-analytics-settings{font:inherit;cursor:pointer;border:2px solid #92cfff;border-radius:6px;padding:.55rem .8rem;background:#152e46;color:#fff}.xfd-consent button:focus-visible,.xfd-analytics-settings:focus-visible{outline:3px solid #fff;outline-offset:3px}.xfd-analytics-settings{margin:.7rem}';
     document.head.appendChild(style);
-    settings = document.createElement('button');
+    const settings = document.createElement('button');
     settings.type = 'button'; settings.className = 'xfd-analytics-settings';
     settings.textContent = 'Analytics choices'; settings.addEventListener('click', show);
     (document.querySelector('footer') || document.body).appendChild(settings);
@@ -83,8 +92,8 @@
     panel.className = 'xfd-consent'; panel.setAttribute('aria-label', 'Optional analytics');
     panel.innerHTML = '<h2 style="font-size:1.1rem;margin:0">Optional analytics</h2><p>May XFD use Google Analytics cookies to measure page visits and outgoing link clicks? Advertising features are off. Declining will not affect the site. You can change or withdraw your choice at any time using Analytics choices.</p><p><a href="/privacy.html">Privacy details</a></p><div class="xfd-consent-buttons"><button type="button" data-choice="accepted">Accept analytics</button><button type="button" data-choice="declined">Decline / withdraw</button><button type="button" data-close>Close without changing</button></div><p data-status role="status"></p>';
     panel.querySelectorAll('[data-choice]').forEach(b => b.addEventListener('click', () => choose(b.dataset.choice)));
-    panel.querySelector('[data-close]').addEventListener('click', () => { panel.hidden = true; settings.focus(); });
-    panel.addEventListener('keydown', e => { if (e.key === 'Escape') { panel.hidden = true; settings.focus(); } });
+    panel.querySelector('[data-close]').addEventListener('click', dismiss);
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
     document.body.appendChild(panel);
     const choice = read(); panel.hidden = choice !== null;
     if (choice === 'accepted') start(); else clearCookies();

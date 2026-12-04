@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELLS = ROOT / "scripts" / "revamp_shells"
-VERSION = "20"
+VERSION = "21"
 
 WORLD_PAGES = {
     "horror.html": "horror", "anime.html": "anime", "wrestling.html": "wrestling",
@@ -65,6 +65,7 @@ def split(page: str, name: str) -> tuple[str, str, str]:
 
 def new_head(head_inner: str) -> str:
     head_inner = OLD_STYLES.sub("", head_inner)
+    head_inner = head_inner.replace('analytics-consent.js?v=1"', 'analytics-consent.js?v=2"')
     if "font-awesome" not in head_inner:
         head_inner = head_inner.rstrip() + "\n    " + FA_LINK + "\n"
     return "<head>" + head_inner.rstrip() + "\n    " + HEAD_BLOCK + "\n  </head>"

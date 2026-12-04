@@ -26,7 +26,8 @@ assert 'WDBBYV0020BNC-WRSN' in guide and 'MZ-V9P2T0CW' in guide
 assert 'not hands-on reviews' in guide and 'first-time formatting erases' in guide
 assert s.index('How much space you really have') < s.index('id="storage-guide-title"') < s.index('<h2>When pre-load starts')
 assert s.count('tag=xfdstudios-20') == 3
-assert s.count('analytics-consent.js?v=1') == 1 and 'physical-culture' in s
+consent_scripts = re.findall(r'<script\b[^>]*\bsrc="/?analytics-consent\.js\?v=\d+"', s)
+assert len(consent_scripts) == 1 and 'physical-culture' in s
 print('PASS: exact paid URLs, disclosure, 3 cards, responsive CSS, focus/touch targets, no media/tracking, placement, existing GA/merch')
 
 assert "TM8FFH002T0C128" in guide
