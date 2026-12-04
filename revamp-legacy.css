@@ -85,4 +85,3 @@
 
 /* preview additions (not from the live file) */
 .merch-promo{ --panel-2:#1a1729; --shadow:0 18px 40px rgba(0,0,0,.45); }
-.merch-promo-price{ display:none; } /* preview shows no prices anywhere; live card shows XFD shirt prices: flagged for the creator */
