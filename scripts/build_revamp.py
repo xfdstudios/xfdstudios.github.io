@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHELLS = ROOT / "scripts" / "revamp_shells"
-VERSION = "23"
+VERSION = "24"
 
 WORLD_PAGES = {
     "horror.html": "horror", "anime.html": "anime", "wrestling.html": "wrestling",

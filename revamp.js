@@ -129,7 +129,9 @@ function renderChips(){
 function renderHero(a){
   const id = ytId(a.videoUrl);
   const him = $("#hero-img");   // gone while the video is playing: leave the player alone
-  if(him){ him.onerror = () => { him.onerror = null; him.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; };
+  if(him){ // YouTube answers a missing big picture with a tiny gray one instead of an error: check the size too.
+    const small = () => { him.onerror = him.onload = null; him.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; };
+    him.onerror = small; him.onload = () => { if(him.naturalWidth <= 120) small(); };
     him.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; him.alt = a.title;
     him.classList.remove("in"); void him.offsetWidth; him.classList.add("in"); }
   $("#hero-title").textContent = a.title;
