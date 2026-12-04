@@ -133,7 +133,7 @@ def inline(s: str) -> str:
             href = f"articles/{old.group(1)}.html"
         external = href.startswith(("http://", "https://"))
         sponsored = bool(re.match(r"^https://www\.amazon\.com/dp/(?:B0C47ZX1WB|B0CGF9T5P2|B0CSD65FTW|B0BHJDY57J|B0B7CKZGN6)/ref=nosim\?tag=xfdstudios-20$", href))
-        rel = "noopener sponsored" if sponsored else "noopener"
+        rel = "noopener sponsored nofollow" if sponsored else "noopener"
         extra = f' target="_blank" rel="{rel}"' if external else ""
         return f'<a href="{href}"{extra}>{label}</a>'
 

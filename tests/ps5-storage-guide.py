@@ -15,7 +15,7 @@ assert {a["href"] for a in paid} == {
     "https://www.amazon.com/dp/B0CSD65FTW/ref=nosim?tag=xfdstudios-20",
     "https://www.amazon.com/dp/B0C47ZX1WB/ref=nosim?tag=xfdstudios-20",
     "https://www.amazon.com/dp/B0BHJDY57J/ref=nosim?tag=xfdstudios-20"}
-assert len(paid) == 3 and all("sponsored" in a["rel"].split() for a in paid)
+assert len(paid) == 3 and all({"sponsored", "nofollow"} <= set(a["rel"].split()) for a in paid)
 assert guide.count('class="storage-card"') == 3
 assert 'grid-template-columns:repeat(3,minmax(0,1fr))' in guide
 assert '@media(max-width:900px)' in guide and 'grid-template-columns:1fr' in guide
