@@ -172,7 +172,8 @@ function brandify(){
 const HOME_TITLE = PRESET ? "XFD Studios | Horror, Anime, Wrestling, Gaming & Pop Culture" : document.title;
 const worldUrl = id => id === "all" ? "./" : W[id].page;
 function setWorld(id, quiet, keepUrl){
-  if(PAGE !== "home"){ location.href = id === "all" ? "index.html" : W[id].page; return; }
+  if(PAGE !== "home"){ try { sessionStorage.setItem("xfd-fx", id + "|" + Date.now()); } catch(e){}
+    location.href = id === "all" ? "index.html" : W[id].page; return; }
   active = id; document.body.dataset.world = id;
   if(!keepUrl) history[quiet ? "replaceState" : "pushState"](null, "", worldUrl(id));
   document.title = id === "all" ? HOME_TITLE : W[id].name + " | XFD Studios";
@@ -400,6 +401,9 @@ fetch(SITE + "articles.json").then(r => r.json()).then(d => { ALL = d;
     if(PAGE === "store") return renderStore();
     if(PAGE === "info") return renderInfo();
     if(PAGE === "gear") return renderGear();
+    // Arriving from a world card on another page (Contact, Store, an article): play the same switch animation.
+    try { const fx = (sessionStorage.getItem("xfd-fx") || "").split("|"); sessionStorage.removeItem("xfd-fx");
+      if(W[fx[0]] && Date.now() - fx[1] < 8000 && fx[0] === (PRESET || "all")) switchFx(W[fx[0]]); } catch(e){}
     if(PRESET && W[PRESET]){ active = PRESET; return render(); }
     const h = location.hash.slice(1); if(W[h] && h !== "all"){ setWorld(h, true); } else { render(); if(/^(shorts|arcade|watch)$/.test(h)) setTimeout(() => goSpot("#" + h), 60); } })
   .catch(() => { document.documentElement.classList.remove("js"); const t = $("#hero-title"); if(t) t.textContent = "Could not load the article list."; })
