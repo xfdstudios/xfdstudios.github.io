@@ -752,5 +752,5 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 .arcade.soon .art{min-height:0}
 .arcade.soon .soonbox b{font:400 clamp(26px,5vw,40px)/1 "Bungee",var(--sans);color:var(--green);text-shadow:3px 3px 0 var(--purple);text-align:center}
 
-.wband h1.wname{margin:0;font-weight:inherit}
+.wband h1.wt{margin:0;font:inherit}
 .arcade .plan{margin:14px 0 4px;font:800 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}

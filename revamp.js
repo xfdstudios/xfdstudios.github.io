@@ -83,7 +83,7 @@ function shelf({id, kicker, title, items, short, color, more}){
 function band(w, {big=false, count=0, right=""}={}){
   return `<div class="wband w-${w.id}${big?" big":""}" style="--c:${w.color}"><div class="fx"></div>
     <img class="wlogo" src="${AS}xfd_logo_trimmed.png" alt="XFD">
-    <div class="wt"><${big?"h1":"span"} class="wname">${w.cn}</${big?"h1":"span"}><span class="wsub">${esc(w.name)}${count?`<small>${count} videos and stories</small>`:""}</span></div>${right}</div>`;
+    <${big?"h1":"div"} class="wt"${big?` aria-label="${esc(w.name)}"`:""}><span class="wname"${big?' aria-hidden="true"':""}>${w.cn}</span><span class="wsub">${esc(w.name)}${count?`<small>${count} videos and stories</small>`:""}</span></${big?"h1":"div"}>${right}</div>`;
 }
 function worldShelf(w, items){
   if(!items.length) return "";

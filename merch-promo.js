@@ -40,8 +40,11 @@
       }
       if (!picks.length) return;
       box.innerHTML = picks.map((p) => {
-        const unit = p.variants && p.variants[0] && p.variants[0].unitPrice;
-        const price = unit ? new Intl.NumberFormat("en-US", { style: "currency", currency: unit.currency }).format(unit.value) : "";
+        // Lowest price across sizes; say "From" when sizes are priced differently.
+        const units = (p.variants || []).map((v) => v && v.unitPrice).filter((u) => u && u.value > 0);
+        const unit = units.reduce((lo, u) => (!lo || u.value < lo.value ? u : lo), null);
+        const varies = units.some((u) => u.value !== unit.value);
+        const price = unit ? (varies ? "From " : "") + new Intl.NumberFormat("en-US", { style: "currency", currency: unit.currency || "USD" }).format(unit.value) : "";
         return '<a class="merch-promo-item" href="' + esc(`${FW_SHOP}/products/${encodeURIComponent(p.slug)}`) + '" target="_blank" rel="noopener">' +
           '<img src="' + esc(p.images[0].url) + '" alt="' + esc(label(p.name)) + '" loading="lazy">' +
           '<span class="merch-promo-name">' + esc(label(p.name)) + "</span>" +
