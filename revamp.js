@@ -262,15 +262,43 @@ document.addEventListener("click", e => {
   const qk = e.target.closest("[data-q]"); if(qk){ $("#q").value = qk.dataset.q; search(qk.dataset.q); }
 });
 $("#search").addEventListener("click", e => { if(e.target === $("#search")) $("#search").close(); });
+// Enter keeps the results open (only the X button closes); Escape always closes, even from the search box.
+$("#search form").addEventListener("submit", e => { if(!e.submitter || e.submitter.id !== "sclose"){ e.preventDefault(); $("#q").blur(); } });
+$("#search").addEventListener("keydown", e => { if(e.key === "Escape"){ e.preventDefault(); $("#search").close(); } });
 
+/* Search index: title, summary and full story text, plus the Gear guide and posts that have no story page
+   (same coverage as the old site search). */
+const GEAR_HIT = {title:"Everyday Gamer Gear & Gift Guide", url:"gear.html", portal:"tech", kind:"Guide", pic:SITE+"assets/brand/XFD_Official_Brand_Logo.png",
+  text:"gear gift guide gifts christmas setup ps5 playstation controller charging dock station thumbsticks kontrolfreek hdmi 2.1 cable 120hz tv ssd storage drive hard drive book books reading jacked gta grand theft auto"};
+const PLAT = {youtube:"YouTube", tiktok:"TikTok", instagram:"Instagram", facebook:"Facebook", threads:"Threads"};
+let INDEX = null, FEEDLOAD = false;
+function buildIndex(feed){
+  const strip = h => String(h||"").replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
+  const byVid = new Map();
+  const items = ALL.map(a => { const it = {title:a.title, url:href(a), portal:a.portal, kind:label(a), pic:img(a),
+      head:(a.title||"").toLowerCase(), text:(a.title+" "+(a.summary||"")+" "+strip(a.body)).toLowerCase()};
+    [a.videoUrl, a.image, ...(a.relatedVideos||[]).map(r => r && r.url)].forEach(u => { const v = ytId(u); if(v) byVid.set(v, it); });
+    (a.relatedVideos||[]).forEach(r => { if(r && r.title) it.text += " " + r.title.toLowerCase(); });
+    return it; });
+  items.push({...GEAR_HIT, head:GEAR_HIT.title.toLowerCase(), text:GEAR_HIT.title.toLowerCase() + " " + GEAR_HIT.text});
+  (feed||[]).forEach(s => { const v = ytId(s.url) || ytId(s.thumbnail), own = v && byVid.get(v);
+    if(own){ own.text += " " + (s.title||"").toLowerCase(); return; }
+    if(items.some(i => i.url === s.url)) return;
+    items.push({title:s.title, url:s.url, portal:s.portal, kind:PLAT[s.platform] || "Post", pic:s.thumbnail || "", ext:true,
+      head:(s.title||"").toLowerCase(), text:((s.title||"")+" "+(s.platform||"")).toLowerCase()}); });
+  INDEX = items;
+}
 function search(q){
   q = q.trim().toLowerCase();
   $("#quick").innerHTML = ["GTA 6","Sonic","Evil Dead","American Horror Story","Prince","Wrestling"].map(t=>`<button type="button" data-q="${t}">${t}</button>`).join("") + `<button type="button" id="dice"><i class="fa-solid fa-dice"></i> Surprise me</button>`;
+  if(!INDEX || INDEX.length < ALL.length) buildIndex();
+  if(!FEEDLOAD){ FEEDLOAD = true; fetch(SITE + "social-feed.json", {cache:"no-cache"}).then(r => r.json()).then(f => { buildIndex(f); if($("#search").open) search($("#q").value); }).catch(()=>{}); }
   if(!q){ $("#sres").innerHTML = `<p class="hint">Type a show, game or name. ${ALL.length} videos and stories to search.</p>`; return; }
   const words = q.split(/\s+/);
-  const hits = ALL.filter(a => { const t = (a.title+" "+(a.summary||"")).toLowerCase(); return words.every(w => t.includes(w)); }).slice(0,12);
-  $("#sres").innerHTML = hits.length ? hits.map(a => `<a class="up" href="${href(a)}"><span class="th"><img src="${esc(img(a))}" alt="" loading="lazy"></span>
-     <span><small style="color:${(W[a.portal]||W.all).color}">${esc((W[a.portal]||W.all).name)} · ${label(a)}</small><b>${esc(a.title)}</b></span></a>`).join("")
+  const hits = INDEX.filter(a => words.every(w => a.text.includes(w)))
+    .map(a => [a, words.filter(w => a.head.includes(w)).length]).sort((x,y) => y[1] - x[1]).map(x => x[0]).slice(0,12);
+  $("#sres").innerHTML = hits.length ? hits.map(a => `<a class="up" href="${esc(a.url)}"${a.ext ? ' target="_blank" rel="noopener"' : ""}><span class="th">${a.pic ? `<img src="${esc(a.pic)}" alt="" loading="lazy">` : ""}</span>
+     <span><small style="color:${(W[a.portal]||W.all).color}">${esc((W[a.portal]||W.all).name)} · ${esc(a.kind)}</small><b>${esc(a.title)}</b></span></a>`).join("")
      : `<p class="hint">Nothing found for “${esc(q)}”. Try one word, like a game or movie name.</p>`;
 }
 $("#q").addEventListener("input", e => search(e.target.value));

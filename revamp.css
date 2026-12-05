@@ -620,6 +620,7 @@ footer nav a{display:inline-block;padding:10px 8px}
   .apage #aband .wname{font-size:18px;line-height:1}
   .apage #aband .wsub{font-size:11px;letter-spacing:.08em}
   .apage #aband .wgo{margin:0 0 0 auto;padding:7px 10px;font-size:12.5px;white-space:nowrap;position:static}
+  .apage #aband .w-tech .fx::before,.apage #aband .w-tech .fx::after{display:none} /* slim strip: keep the moving lights off the hollow title */
   .art h1{font-size:23px;line-height:1.18;margin-bottom:12px}
   /* store: short hero, two doors side by side */
   .phero{padding:18px 14px 16px;margin-bottom:18px}
@@ -762,9 +763,9 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 /* top spot rotation (Dec 4 2026) */
 #hero-img.in{animation:heroIn .45s ease both}
 @keyframes heroIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
-.hdots{display:flex;align-items:center;justify-content:center;gap:2px;margin:10px 0 0}
+.hdots{display:flex;align-items:center;justify-content:center;gap:0;margin:4px 0 0}
 .screen.playing ~ .hdots{display:none}
-.hdot,.hpause{width:32px;height:32px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;border-radius:50%}
+.hdot,.hpause{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;border-radius:50%}
 .hdot::before{content:"";width:10px;height:10px;border-radius:50%;background:#4a4763;transition:background .2s,width .2s}
 .hdot.on::before{background:var(--green);width:22px;border-radius:6px}
 .hdot:hover::before{background:#fff}
