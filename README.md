@@ -23,3 +23,6 @@ Add `"merch": "physical-culture"` to an article in `articles.json` to show the X
 
 ## Pinning an article on the homepage
 Add `"pinned": true` to an article in `articles.json`. It stays first in the homepage feed (and in its category filter) with a "📌 Pinned" label. Remove the line to unpin. Currently pinned: GTA 6 Launch Week (Start Here).
+
+## Adding a new video to an older article
+Set `videoUrl`, change `type` to `video`, and add `"videoDate": "YYYY-MM-DD"` (the day the video came out). The homepage then treats it as new from that day; the article keeps its original `date`.

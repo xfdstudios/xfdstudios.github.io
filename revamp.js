@@ -21,6 +21,8 @@ const ytId = u => (String(u||"").match(/(?:shorts\/|v=|youtu\.be\/|embed\/|\/vi\
 const isShort = a => /shorts\//.test(a.videoUrl||"") || (a.type === "short");
 const isLong = a => ytId(a.videoUrl) && !isShort(a);
 const fmt = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); };
+/* A video added to an older article counts as new on the day the video came out ("videoDate" in articles.json). */
+const when = a => a.videoDate || a.date || "";
 const img = a => !a.image ? SITE+"assets/brand/XFD_Official_Brand_Logo.png" : (/^https?:/.test(a.image) ? a.image : SITE + a.image);
 const href = a => "articles/" + encodeURIComponent(a.id) + ".html";
 const PAGE = document.body.dataset.page || "home";
@@ -71,7 +73,7 @@ function card(a, short=false){
     <div class="th"><img ${logo?'class="logo-fallback"':""} src="${esc(src)}" ${fallback} alt="" loading="lazy">
       <span class="badge">${label(a)}</span>${a.pinned?'<span class="pin">START HERE</span>':""}
       ${id?'<span class="pl"><i class="fa-solid fa-play"></i></span>':""}</div>
-    <div class="meta"><span class="w">${esc(w.name)}</span><b>${esc(a.title)}</b><time>${fmt(a.date)}</time></div></a>`;
+    <div class="meta"><span class="w">${esc(w.name)}</span><b>${esc(a.title)}</b><time>${fmt(when(a))}</time></div></a>`;
 }
 function shelf({id, kicker, title, items, short, color, more}){
   if(!items.length) return "";
@@ -160,7 +162,7 @@ function renderHero(a){
     him.classList.remove("in"); void him.offsetWidth; him.classList.add("in"); }
   $("#hero-title").textContent = a.title;
   $("#hero-sum").textContent = a.summary || "";
-  $("#hero-kicker").textContent = `Now showing · ${fmt(a.date)}`;
+  $("#hero-kicker").textContent = `Now showing · ${fmt(when(a))}`;
   $("#hero-read").href = href(a);
   $("#hero-yt").href = a.videoUrl;
   const play = () => {
@@ -208,7 +210,7 @@ function startHeroRotation(){
 
 function render(){
   renderChips(); queueMicrotask(() => { brandify(); reveal(); });
-  const byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||""));
+  const byDate = [...ALL].sort((x,y) => when(y).localeCompare(when(x)));
   heroList = byDate.filter(isLong).slice(0, 5);
   const heroItem = heroList[0];   // shelves below still leave out the newest video
   showHero(heroIdx); startHeroRotation();
@@ -313,7 +315,7 @@ async function renderArticle(){
   renderChips();
   const id = document.body.dataset.id, a = ALL.find(x => x.id === id), art = $("#art");
   if(!a){ document.documentElement.classList.remove("js"); return; }
-  const w = W[a.portal] || W.all, byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||""));
+  const w = W[a.portal] || W.all, byDate = [...ALL].sort((x,y) => when(y).localeCompare(when(x)));
   document.body.dataset.world = w.id;
   active = w.id; renderChips();
   $("#aband").innerHTML = w.id === "all" ? "" : band(w, {right:`<a class="wgo" href="${w.page}">All ${esc(w.name)} →</a>`});
@@ -328,7 +330,7 @@ async function renderArticle(){
   if(!body) body = `<p>${esc(a.summary || "")}</p>`;
   const nx = byDate.find(x => x.portal === a.portal && x !== a && ytId(x.videoUrl)) || byDate.find(x => x !== a);
   const pic = /xeno-final-dawn-logo|XFD_Official/.test(img(a)) ? "" : `<div class="screen pic"><img src="${esc(img(a))}" alt=""></div>`;
-  art.innerHTML = `<p class="kicker"><span class="rec"></span>${esc(w.name)} · ${label(a)} · ${fmt(a.date)}</p><h1>${esc(a.title)}</h1>
+  art.innerHTML = `<p class="kicker"><span class="rec"></span>${esc(w.name)} · ${label(a)} · ${fmt(when(a))}</p><h1>${esc(a.title)}</h1>
     ${frame && a.poster ? `<div class="screen${wide?"":" tall"}" data-play="${esc(frame)}" data-title="${esc(a.title)}"><img src="${esc(a.poster)}" alt="${esc(a.title)}"><button class="bigplay" type="button" aria-label="Play this video here"><i class="fa-solid fa-play"></i></button></div>`
       : frame ? `<div class="screen playing${wide?"":" tall"}"><iframe src="${esc(frame)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : pic}
     ${plats}
@@ -340,7 +342,7 @@ async function renderArticle(){
     <div class="abody article-body">${body}</div>`;
   const same = byDate.filter(x => x.portal === a.portal && x !== a);
   $("#upnext").innerHTML = same.slice(0,5).map(x => `<a class="up" href="${href(x)}"><span class="th"><img src="${esc(img(x))}" alt="" loading="lazy"></span>
-     <span><small style="color:${w.color}">${label(x)} · ${fmt(x.date)}</small><b>${esc(x.title)}</b></span></a>`).join("") || `<p class="hint" style="color:var(--muted)">More coming soon.</p>`;
+     <span><small style="color:${w.color}">${label(x)} · ${fmt(when(x))}</small><b>${esc(x.title)}</b></span></a>`).join("") || `<p class="hint" style="color:var(--muted)">More coming soon.</p>`;
   $("#next").innerHTML = shelf({kicker:"Keep watching", title:"Watch next", color:w.color, items: same.slice(5,15).length >= 3 ? same.slice(5,15) : byDate.filter(x => x !== a && !same.slice(0,5).includes(x)).slice(0,10)});
   $("#sell").innerHTML = sellShelves();
   brandify(); reveal();
@@ -460,12 +462,12 @@ async function renderGear(){
 /* ---------- About, contact, privacy, terms: live text, new look ---------- */
 
 function fanUpdates(){
-  const byDate = [...ALL].sort((x,y) => (y.date||"").localeCompare(x.date||"")), vids = byDate.filter(a => ytId(a.videoUrl)).slice(0,3);
+  const byDate = [...ALL].sort((x,y) => when(y).localeCompare(when(x))), vids = byDate.filter(a => ytId(a.videoUrl)).slice(0,3);
   const row = (icon, color, k, t, link, cta) => `<a class="fu" href="${link}" style="--c:${color}"><i class="fa-solid ${icon}"></i><span><small>${k}</small><b>${t}</b></span><span class="cta">${cta} →</span></a>`;
   return `<section class="fanup" id="updates" style="--c:var(--green)">
     <div class="shelf-head"><div><p class="kicker" style="margin:0 0 4px">For the fans</p><h2>What is new at XFD</h2></div></div>
     <div class="fus">
-      ${vids.map(a => row("fa-play", (W[a.portal]||W.all).color, `New ${isShort(a)?"Short":"video"} · ${fmt(a.date)}`, esc(a.title), href(a), "Watch")).join("")}
+      ${vids.map(a => row("fa-play", (W[a.portal]||W.all).color, `New ${isShort(a)?"Short":"video"} · ${fmt(when(a))}`, esc(a.title), href(a), "Watch")).join("")}
       ${row("fa-shirt", "var(--green)", "New shirts", "The XFD Side Mission Club drop is in the Store", "store.html#originals", "See them")}
       ${row("fa-bag-shopping", "var(--amber)", "New on the site", "One Store for shirts and for gear from the videos", "store.html", "Open")}
       ${row("fa-gamepad", "var(--purple)", "Coming soon", "XFD Arcade: the first XFD game is being built", "index.html#arcade", "Peek")}
