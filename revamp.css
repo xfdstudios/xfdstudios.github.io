@@ -777,3 +777,24 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 .soundbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:.7rem .7rem .7rem 0;padding:.55rem .9rem;font:inherit;font-weight:700;color:#fff;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .soundbtn:hover{border-color:var(--green)}
 .soundbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* jump buttons under an article's video */
+.jumps{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.9rem 0 .35rem}
+.jumps.one{grid-template-columns:1fr}
+.jump{display:flex;align-items:center;gap:.6rem;min-height:56px;padding:.7rem .95rem;border:0;border-radius:14px;background:#f58b3c;color:#160a02;font:inherit;font-weight:800;line-height:1.2;text-align:left;cursor:pointer}
+.jump:hover{filter:brightness(1.08)}
+.jump:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.jumpyt{margin:.2rem 0 1rem;text-align:center;font-size:.92rem}
+.jumpyt a{display:inline-block;padding:.45rem .6rem;color:var(--muted)}
+@media (max-width:640px){.jumps{gap:.5rem;margin-top:.7rem}.jump{padding:.5rem .7rem;gap:.5rem;font-size:.92rem}}
+
+/* spots you can link to stop below the sticky menu */
+.gearbody [id],.abody [id]{scroll-margin-top:150px}
+/* two buttons that were hard to read: white on yellow, and dark on dark */
+.gearbody a.gear-btn:not(.is-pending){color:#1a1300!important}
+.abody .xfd-hdd-guide a.hdd-install-button{background:var(--cyan,#39d5ff)!important;color:#06121c!important;text-decoration:none}
+.pick .pwhy{display:inline-block;padding:10px 12px}
+@media (max-width:640px){
+  /* gear page: the picks start higher on a phone; the page title and the disclosure stay above the first link */
+  .phero.gear .sum,.gearbody .gear-h{display:none}
+}

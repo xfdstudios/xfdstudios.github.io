@@ -35,7 +35,7 @@ const FW_URL = "https://storefront-api.fourthwall.com/v1/collections/all/product
 const GUIDES = [
   {title:"Everyday Gamer Gear & Gift Guide", sub:"Chargers, grips, cables and gaming-history reads", href:"gear.html", icon:"fa-gift"},
   {title:"Is a Hard Drive Enough for GTA 6?", sub:"Store vs. play: which drive does what", id:"tech-is-a-hard-drive-enough-for-gta-6"},
-  {title:"PS5 Storage Guide", sub:"Picking an SSD that fits the console", href:SITE+"assets/ps5-storage-guide.html", icon:"fa-hard-drive"},
+  {title:"PS5 Storage Guide", sub:"Picking an SSD that fits the console", href:"articles/tech-gta-6-box-has-no-disc-212-gb-pre-load.html#storage-guide-title", icon:"fa-hard-drive"},
   {title:"GTA 6's Box Has No Disc", sub:"What you are buying, and the storage it needs", id:"tech-gta-6-box-has-no-disc-212-gb-pre-load"}
 ];
 const pname = p => String(p.name||"").split(" | ")[0];
@@ -333,6 +333,7 @@ async function renderArticle(){
   art.innerHTML = `<p class="kicker"><span class="rec"></span>${esc(w.name)} · ${label(a)} · ${fmt(when(a))}</p><h1>${esc(a.title)}</h1>
     ${frame && a.poster ? `<div class="screen${wide?"":" tall"}" data-play="${esc(frame)}" data-title="${esc(a.title)}"><img src="${esc(a.poster)}" alt="${esc(a.title)}"><button class="bigplay" type="button" aria-label="Play this video here"><i class="fa-solid fa-play"></i></button></div>`
       : frame ? `<div class="screen playing${wide?"":" tall"}"><iframe src="${esc(frame)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : pic}
+    ${jumpRow(a)}
     ${plats}
     ${nx ? `<a class="nextup" href="${href(nx)}" style="--c:${w.color}"><span class="th"><img src="${esc(img(nx))}" alt="" loading="lazy"></span><span><small>Up next</small><b>${esc(nx.title)}</b></span><i class="fa-solid fa-chevron-right"></i></a>` : ""}
     <div class="goes" aria-label="Shop and gear">
@@ -340,13 +341,49 @@ async function renderArticle(){
       <a class="go" href="store.html#picks-sec"><i class="fa-solid fa-toolbox"></i><span><b>Gear from the videos</b><small>XFD buying guides</small></span></a>
     </div>
     <div class="abody article-body">${body}</div>`;
+  if(frame) wireJumps(art, a, frame);
   const same = byDate.filter(x => x.portal === a.portal && x !== a);
   $("#upnext").innerHTML = same.slice(0,5).map(x => `<a class="up" href="${href(x)}"><span class="th"><img src="${esc(img(x))}" alt="" loading="lazy"></span>
      <span><small style="color:${w.color}">${label(x)} · ${fmt(when(x))}</small><b>${esc(x.title)}</b></span></a>`).join("") || `<p class="hint" style="color:var(--muted)">More coming soon.</p>`;
   $("#next").innerHTML = shelf({kicker:"Keep watching", title:"Watch next", color:w.color, items: same.slice(5,15).length >= 3 ? same.slice(5,15) : byDate.filter(x => x !== a && !same.slice(0,5).includes(x)).slice(0,10)});
   $("#sell").innerHTML = sellShelves();
-  brandify(); reveal();
+  brandify(); reveal(); goHash();
   if(art.querySelector(".merch-promo")){ const sc = document.createElement("script"); sc.src = "merch-promo.js?v=1"; document.body.appendChild(sc); }
+}
+
+/* Jump buttons ("jumps" in articles.json): move the player on this page to a moment, so visitors stay here.
+   YouTube stays as the other choice. Chapter links to the same video play here too. */
+function jumpRow(a){
+  if(!Array.isArray(a.jumps) || !a.jumps.length || !ytId(a.videoUrl)) return "";
+  return `<div class="jumps${a.jumps.length === 1 ? " one" : ""}" role="group" aria-label="Jump to an answer in the video">${a.jumps.map(j =>
+    `<button class="jump" type="button" data-t="${Number(j.t)||0}"><i class="fa-solid fa-play" aria-hidden="true"></i><span>${esc(j.label)}</span></button>`).join("")}</div>
+    <p class="jumpyt"><a href="${esc(a.videoUrl)}" target="_blank" rel="noopener">Or watch on YouTube</a></p>`;
+}
+function wireJumps(art, a, frame){
+  const box = art.querySelector(".screen"), id = ytId(a.videoUrl); if(!box || !id || ytId(frame) !== id) return;
+  const go = t => {
+    const src = frame + (frame.includes("?") ? "&" : "?") + `start=${t}&autoplay=1`, f = box.querySelector("iframe");
+    if(f) f.src = src;
+    else { box.removeAttribute("data-play"); box.classList.add("playing"); // a page that shows a poster until it is tapped
+      box.innerHTML = `<iframe src="${esc(src)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }
+    const at = box.getBoundingClientRect().top;
+    if(at < 120) scrollTo({top: Math.max(0, at + scrollY - 150), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  };
+  art.querySelectorAll(".jump").forEach(b => b.addEventListener("click", () => go(+b.dataset.t)));
+  art.querySelectorAll('.abody a[href*="youtube.com/watch"]').forEach(l => {
+    const u = new URL(l.href), t = u.searchParams.get("t"); if(u.searchParams.get("v") !== id || t === null) return;
+    l.addEventListener("click", e => { if(e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(parseInt(t, 10) || 0); });
+  });
+}
+
+/* Go to the spot named in the address once the page is laid out, and again if late pictures moved it. Stops as soon as the visitor scrolls. */
+function goHash(){
+  let id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch(e){}
+  const el = id && document.getElementById(id); if(!el) return;
+  let moved = false; const stop = () => moved = true;
+  ["wheel","touchstart","keydown","pointerdown"].forEach(k => addEventListener(k, stop, {once:true, passive:true}));
+  const go = () => { if(!moved) el.scrollIntoView({block:"start", behavior:"instant"}); };
+  requestAnimationFrame(go); setTimeout(go, 600); addEventListener("load", () => setTimeout(go, 100), {once:true});
 }
 
 /* ---------- shop page ---------- */
@@ -456,7 +493,7 @@ async function renderGear(){
     <div class="row">${guides.map(g => { const a = g.id && ALL.find(x => x.id === g.id); const link = a ? href(a) : g.href; if(!link) return "";
       return `<a class="card guide" href="${link}" style="--c:var(--amber)"><div class="th">${a ? `<img src="${esc(img(a))}" alt="" loading="lazy">` : `<i class="fa-solid ${g.icon||"fa-toolbox"}"></i>`}<span class="badge">Guide</span></div>
       <div class="meta"><b>${esc(g.title)}</b><time>${esc(g.sub)}</time><br><span class="cta">Open the guide →</span></div></a>`; }).join("")}</div></section>`;
-  $("#sell").innerHTML = sellShelves(); brandify(); reveal();
+  $("#sell").innerHTML = sellShelves(); brandify(); reveal(); goHash();
 }
 
 /* ---------- About, contact, privacy, terms: live text, new look ---------- */

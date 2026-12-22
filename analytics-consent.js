@@ -70,19 +70,20 @@
     else if (loaded) location.reload(); // Unload all Google timers/listeners after withdrawal.
   }
   function dismiss() {
-    panel.hidden = true;
+    panel.hidden = true; panel.className = 'xfd-consent';
     if (returnFocus?.isConnected) returnFocus.focus({preventScroll: true});
     returnFocus = null;
   }
   function show(event) {
     const trigger = event?.currentTarget || document.activeElement;
     if (trigger && !panel.contains(trigger)) returnFocus = trigger;
+    if (event) panel.className = 'xfd-consent xfd-full'; // opened from Analytics choices: show everything
     panel.hidden = false;
     panel.querySelector('button').focus({preventScroll: true});
   }
   function init() {
     const style = document.createElement('style');
-    style.textContent = '.xfd-consent{position:fixed;bottom:var(--xfd-consent-bottom,1rem);left:1rem;right:1rem;max-width:40rem;max-height:calc(100vh - var(--xfd-consent-bottom,1rem) - 1rem);max-height:calc(100dvh - var(--xfd-consent-bottom,1rem) - 1rem);box-sizing:border-box;overflow:auto;margin:auto;z-index:10000;background:#111b2a;color:#fff;border:2px solid #6bbfff;border-radius:12px;padding:1rem;box-shadow:0 4px 24px #0008;font:16px/1.5 system-ui}.xfd-consent[hidden]{display:none}.xfd-consent p{margin:.4rem 0 .8rem}.xfd-consent a{color:#a7d9ff}.xfd-consent-buttons{display:flex;gap:.75rem;flex-wrap:wrap}.xfd-consent button,.xfd-analytics-settings{font:inherit;cursor:pointer;border:2px solid #92cfff;border-radius:6px;padding:.55rem .8rem;background:#152e46;color:#fff}.xfd-consent button:focus-visible,.xfd-analytics-settings:focus-visible{outline:3px solid #fff;outline-offset:3px}.xfd-analytics-settings{margin:.7rem}';
+    style.textContent = '.xfd-consent{position:fixed;bottom:var(--xfd-consent-bottom,1rem);left:1rem;right:1rem;max-width:40rem;max-height:calc(100vh - var(--xfd-consent-bottom,1rem) - 1rem);max-height:calc(100dvh - var(--xfd-consent-bottom,1rem) - 1rem);box-sizing:border-box;overflow:auto;margin:auto;z-index:10000;background:#111b2a;color:#fff;border:2px solid #6bbfff;border-radius:12px;padding:1rem;box-shadow:0 4px 24px #0008;font:16px/1.5 system-ui}.xfd-consent[hidden]{display:none}.xfd-consent p{margin:.4rem 0 .8rem}.xfd-consent a{color:#a7d9ff}.xfd-consent-buttons{display:flex;gap:.75rem;flex-wrap:wrap}.xfd-consent button,.xfd-analytics-settings{font:inherit;cursor:pointer;border:2px solid #92cfff;border-radius:6px;padding:.55rem .8rem;background:#152e46;color:#fff}.xfd-consent button:focus-visible,.xfd-analytics-settings:focus-visible{outline:3px solid #fff;outline-offset:3px}.xfd-analytics-settings{margin:.7rem}@media (max-width:40rem){.xfd-consent:not(.xfd-full){left:.5rem;right:.5rem;padding:.55rem .7rem;font-size:14px;line-height:1.35}.xfd-consent:not(.xfd-full) h2,.xfd-consent:not(.xfd-full) .xfd-more{display:none}.xfd-consent:not(.xfd-full) p{margin:0 0 .45rem}.xfd-consent:not(.xfd-full) p[data-status]{margin:0}.xfd-consent:not(.xfd-full) .xfd-privacy,.xfd-consent:not(.xfd-full) .xfd-ask{display:inline}.xfd-consent:not(.xfd-full) .xfd-consent-buttons{flex-wrap:nowrap;gap:.45rem;margin-top:.5rem}.xfd-consent:not(.xfd-full) button{flex:1;min-height:44px;padding:.3rem .4rem}}';
     document.head.appendChild(style);
     const settings = document.createElement('button');
     settings.type = 'button'; settings.className = 'xfd-analytics-settings';
@@ -90,7 +91,7 @@
     (document.querySelector('footer') || document.body).appendChild(settings);
     panel = document.createElement('section');
     panel.className = 'xfd-consent'; panel.setAttribute('aria-label', 'Optional analytics');
-    panel.innerHTML = '<h2 style="font-size:1.1rem;margin:0">Optional analytics</h2><p>May XFD use Google Analytics cookies to measure page visits and outgoing link clicks? Advertising features are off. Declining will not affect the site. You can change or withdraw your choice at any time using Analytics choices.</p><p><a href="/privacy.html">Privacy details</a></p><div class="xfd-consent-buttons"><button type="button" data-choice="accepted">Accept analytics</button><button type="button" data-choice="declined">Decline / withdraw</button><button type="button" data-close>Close without changing</button></div><p data-status role="status"></p>';
+    panel.innerHTML = '<h2 style="font-size:1.1rem;margin:0">Optional analytics</h2><p class="xfd-ask">May XFD use Google Analytics cookies to measure page visits and outgoing link clicks?<span class="xfd-more"> Advertising features are off. Declining will not affect the site. You can change or withdraw your choice at any time using Analytics choices.</span></p> <p class="xfd-privacy"><a href="/privacy.html">Privacy details</a></p><div class="xfd-consent-buttons"><button type="button" data-choice="accepted" aria-label="Accept analytics">Accept<span class="xfd-more"> analytics</span></button><button type="button" data-choice="declined" aria-label="Decline / withdraw">Decline<span class="xfd-more"> / withdraw</span></button><button type="button" data-close aria-label="Close without changing">Close<span class="xfd-more"> without changing</span></button></div><p data-status role="status"></p>';
     panel.querySelectorAll('[data-choice]').forEach(b => b.addEventListener('click', () => choose(b.dataset.choice)));
     panel.querySelector('[data-close]').addEventListener('click', dismiss);
     panel.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
