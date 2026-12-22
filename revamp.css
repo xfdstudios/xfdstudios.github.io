@@ -789,7 +789,8 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 @media (max-width:640px){.jumps{gap:.5rem;margin-top:.7rem}.jump{padding:.5rem .7rem;gap:.5rem;font-size:.92rem}}
 
 /* spots you can link to stop below the sticky menu */
-.gearbody [id],.abody [id]{scroll-margin-top:150px}
+.gearbody [id],.abody [id]{scroll-margin-top:22px}
+.jumpslow .jumpyt a{display:inline-block;padding:10px 16px;border-radius:12px;background:#fff;color:#10131c;font-weight:800;text-decoration:none}
 /* two buttons that were hard to read: white on yellow, and dark on dark */
 .gearbody a.gear-btn:not(.is-pending){color:#1a1300!important}
 .abody .xfd-hdd-guide a.hdd-install-button{background:var(--cyan,#39d5ff)!important;color:#06121c!important;text-decoration:none}
@@ -797,4 +798,11 @@ body.bar-e #chips .chip.wtab[aria-pressed="true"]::before,body.bar-e #chips .chi
 @media (max-width:640px){
   /* gear page: the picks start higher on a phone; the page title and the disclosure stay above the first link */
   .phero.gear .sum,.gearbody .gear-h{display:none}
+}
+
+/* very small phones: keep the logo its real shape and the world name on two lines */
+@media (max-width:350px){
+  .top .logo{flex:none}.top .logo img{height:32px;width:auto}
+  body.bar-e .enav{margin-left:4px}body.bar-e .enav a{padding:0 5px;font-size:12.5px}
+  #aband .wgo{display:none}
 }

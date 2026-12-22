@@ -493,7 +493,7 @@ def main_content(a: dict, portal: tuple[str, str], video: dict | None) -> str:
         media = row  # the icon row replaces the single "See it on…" button
     elif row:
         media += row
-    body = with_merch(render_body(a.get("body") or a.get("summary") or ""), a.get("merch"))
+    body = with_merch(render_body(a.get("body") or a.get("summary") or ""), None if a.get("homage") else a.get("merch"))
     if a["id"] == "tech-gta-6-box-has-no-disc-212-gb-pre-load":
         # Trusted local presentation partial; never interpret article text as HTML.
         guide = (ROOT / "assets/ps5-storage-guide.html").read_text()

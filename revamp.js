@@ -57,7 +57,9 @@ function gearShelf(){
       <div class="row">${guides}</div>
       <p class="disc">These guides link to Amazon. As an Amazon Associate I earn from qualifying purchases. Check today's price on Amazon.</p></section>`;
 }
+let homage = false; // set by an article with "homage": true: that page shows no shopping prompts
 function sellShelves(){
+  if(homage) return "";
   if(PAGE === "shop") return gearShelf();
   if(PAGE === "gear") return shopShelf();
   if(PAGE === "store" || PAGE === "info") return "";
@@ -316,7 +318,7 @@ async function renderArticle(){
   const id = document.body.dataset.id, a = ALL.find(x => x.id === id), art = $("#art");
   if(!a){ document.documentElement.classList.remove("js"); return; }
   const w = W[a.portal] || W.all, byDate = [...ALL].sort((x,y) => when(y).localeCompare(when(x)));
-  document.body.dataset.world = w.id;
+  document.body.dataset.world = w.id; homage = a.homage === true;
   active = w.id; renderChips();
   $("#aband").innerHTML = w.id === "all" ? "" : band(w, {right:`<a class="wgo" href="${w.page}">All ${esc(w.name)} →</a>`});
   let body = "", plats = "", frame = "", wide = true;
@@ -325,7 +327,7 @@ async function renderArticle(){
     const b = doc.querySelector("#article-body"), p = doc.querySelector("#article-platforms"), f = doc.querySelector("#article-video-frame"), wr = doc.querySelector("#article-video-wrap");
     if(b){ fixUrls(b); body = b.innerHTML; }
     if(p){ fixUrls(p); plats = p.outerHTML; }
-    if(f && f.getAttribute("src")){ frame = f.getAttribute("src").replace("www.youtube.com/embed", "www.youtube-nocookie.com/embed"); wide = !wr || wr.classList.contains("is-wide"); }
+    if(f && f.getAttribute("src")){ frame = f.getAttribute("src").replace("www.youtube.com/embed", "www.youtube-nocookie.com/embed"); if(ytId(frame)) frame += (frame.includes("?") ? "&" : "?") + "enablejsapi=1&origin=" + encodeURIComponent(location.origin); wide = !wr || wr.classList.contains("is-wide"); }
   } catch(e){ body = ""; }
   if(!body) body = `<p>${esc(a.summary || "")}</p>`;
   const nx = byDate.find(x => x.portal === a.portal && x !== a && ytId(x.videoUrl)) || byDate.find(x => x !== a);
@@ -336,10 +338,10 @@ async function renderArticle(){
     ${jumpRow(a)}
     ${plats}
     ${nx ? `<a class="nextup" href="${href(nx)}" style="--c:${w.color}"><span class="th"><img src="${esc(img(nx))}" alt="" loading="lazy"></span><span><small>Up next</small><b>${esc(nx.title)}</b></span><i class="fa-solid fa-chevron-right"></i></a>` : ""}
-    <div class="goes" aria-label="Shop and gear">
+    ${homage ? "" : `<div class="goes" aria-label="Shop and gear">
       <a class="go" href="store.html#originals" style="--c:var(--green)"><i class="fa-solid fa-shirt"></i><span><b>Wear the channel</b><small>Official XFD shirts and more</small></span></a>
       <a class="go" href="store.html#picks-sec"><i class="fa-solid fa-toolbox"></i><span><b>Gear from the videos</b><small>XFD buying guides</small></span></a>
-    </div>
+    </div>`}
     <div class="abody article-body">${body}</div>`;
   if(frame) wireJumps(art, a, frame);
   const same = byDate.filter(x => x.portal === a.portal && x !== a);
@@ -361,13 +363,39 @@ function jumpRow(a){
 }
 function wireJumps(art, a, frame){
   const box = art.querySelector(".screen"), id = ytId(a.videoUrl); if(!box || !id || ytId(frame) !== id) return;
+  const YT = new URL(frame).origin, link = art.querySelector(".jumpyt a");
+  let ready = false, want = null, ping = 0, slow = 0, at = 0, now = -1;
+  const clock = t => `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+  const say = (t, busy) => { if(link) link.textContent = (busy ? `Starting at ${clock(t)}… or watch` : "Or watch") + ` from ${clock(t)} on YouTube`; };
+  const player = () => box.querySelector("iframe");
+  const send = m => { const f = player(); if(f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify(m), YT); };
+  const play = t => { send({event:"command", func:"seekTo", args:[t, true]}); send({event:"command", func:"playVideo", args:[]}); };
+  // say hello until the player answers, then it can be moved without loading it again (loading it again left a black screen)
+  const hello = () => { clearInterval(ping); let n = 0; ping = setInterval(() => { if(ready || ++n > 80) return clearInterval(ping); send({event:"listening", id:"xfd", channel:"widget"}); }, 250); };
+  addEventListener("message", e => {
+    const f = player(); if(!f || e.origin !== YT || e.source !== f.contentWindow) return;
+    let m; try { m = JSON.parse(e.data); } catch(x){ return; }
+    if(!ready && (m.event === "onReady" || m.event === "initialDelivery")){ ready = true; if(want !== null) play(want); }
+    const i = m.info; if(i && typeof i.currentTime === "number") now = i.currentTime;
+    if(want !== null && i && typeof i.currentTime === "number" && i.currentTime > want + .3 && i.currentTime < want + 30){ want = null; clearTimeout(slow); art.classList.remove("jumpslow"); say(at, false); }
+  });
+  if(player()) hello();
   const go = t => {
-    const src = frame + (frame.includes("?") ? "&" : "?") + `start=${t}&autoplay=1`, f = box.querySelector("iframe");
-    if(f) f.src = src;
-    else { box.removeAttribute("data-play"); box.classList.add("playing"); // a page that shows a poster until it is tapped
-      box.innerHTML = `<iframe src="${esc(src)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }
-    const at = box.getBoundingClientRect().top;
-    if(at < 120) scrollTo({top: Math.max(0, at + scrollY - 150), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    want = at = t; clearTimeout(slow); art.classList.remove("jumpslow");
+    // Slow start: help once after 5 s, then at 8 s make the YouTube link stand out and leave the player alone. Never send the
+    // same spot again when the player is already there: asking again makes it start loading over.
+    slow = setTimeout(() => {
+      if(want === null) return;
+      if(ready){ if(now >= t - 1 && now < t + 30) send({event:"command", func:"playVideo", args:[]}); else play(t); }
+      slow = setTimeout(() => { if(want !== null){ art.classList.add("jumpslow"); say(t, false); } }, 3000);
+    }, 5000);
+    if(link){ const u = new URL(a.videoUrl); u.searchParams.set("t", t + "s"); link.href = u.href; say(t, true); }
+    if(!player()){ ready = false; box.removeAttribute("data-play"); box.classList.add("playing"); // a page that shows a poster until it is tapped
+      box.innerHTML = `<iframe src="${esc(frame)}" title="${esc(a.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`; hello(); }
+    else if(ready) play(t);
+    else hello();
+    const top = box.getBoundingClientRect().top;
+    if(top < 120) scrollTo({top: Math.max(0, top + scrollY - 150), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   };
   art.querySelectorAll(".jump").forEach(b => b.addEventListener("click", () => go(+b.dataset.t)));
   art.querySelectorAll('.abody a[href*="youtube.com/watch"]').forEach(l => {
