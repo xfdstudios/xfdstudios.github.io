@@ -597,3 +597,7 @@ document.addEventListener("click", e => { const a = e.target.closest('a[href="#t
   e.preventDefault(); const hash = a.getAttribute("href").replace(/^index\.html/, "") || "#top";
   if(active !== "all"){ active = "all"; document.body.dataset.world = "all"; document.title = HOME_TITLE; render(); }
   history.pushState(null, "", "./" + (hash === "#top" ? "" : hash)); goSpot(hash); setTimeout(() => goSpot(hash), 350); });
+
+/* Christmas look: December 1 to 31 by itself; ?christmas=on or ?christmas=off to check it. */
+(() => { const q = new URLSearchParams(location.search).get("christmas");
+  if(q === "on" || (q !== "off" && new Date().getMonth() === 11)){ const s = document.createElement("script"); s.src = "christmas.js?v=1"; document.head.append(s); } })();
