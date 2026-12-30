@@ -1,0 +1,100 @@
+/* XFD New Year look: loaded only by newyears.js. */
+.newyear body{background-color:#06050f;background-image:radial-gradient(1100px 560px at 8% -8%,rgba(255,209,90,.20),transparent 62%),radial-gradient(1000px 600px at 100% 2%,rgba(138,53,255,.32),transparent 62%),radial-gradient(900px 520px at 55% 38%,rgba(57,213,255,.08),transparent 62%),linear-gradient(#0c0922,#06050f)}
+.ny-sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.ny-sky.front{z-index:90}
+
+/* String of party lights under the nav. */
+.ny-lights{position:absolute;left:0;right:0;top:100%;height:30px;display:flex;overflow:hidden;pointer-events:none}
+.ny-lights i{flex:0 0 44px;height:30px;position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='30'%3E%3Cpath d='M0 1Q22 15 44 1' fill='none' stroke='%237d6a3a' stroke-width='2'/%3E%3Crect x='19' y='6' width='6' height='5' rx='1' fill='%23b9a05c'/%3E%3C/svg%3E")}
+.ny-lights i::after{content:"";position:absolute;left:16px;top:10px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--b) 55%);box-shadow:0 0 10px 2px var(--b)}
+.ny-lights i:nth-child(6n+1),.ny-lights i:nth-child(6n+4){--b:#ffd15a}.ny-lights i:nth-child(6n+2){--b:#39d5ff}.ny-lights i:nth-child(6n+3){--b:#dfe5f5}.ny-lights i:nth-child(6n+5){--b:#b06bff}.ny-lights i:nth-child(6n){--b:#ff8a2b}
+.ny-move .ny-lights i::after,.ny-move .ny-tw,.ny-move .ny-frame::after,.ny-move .ny-board::before{animation:ny-glow 3.2s ease-in-out infinite}
+.ny-move .ny-lights i:nth-child(2n)::after,.ny-move .ny-tw.b{animation-delay:-1.6s}
+@keyframes ny-glow{50%{opacity:.4}}
+
+/* The countdown board: a marquee sign with flip-clock digits. */
+.ny-board{position:relative;display:flex;align-items:center;justify-content:center;gap:10px 34px;margin:44px 0 0;padding:18px 26px 22px;border-radius:20px;border:2px solid #ffd15a;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),linear-gradient(160deg,#241a47,#0c0a1a 62%,#1c1433);
+  box-shadow:0 0 0 5px #0a0814,0 0 0 6px rgba(255,209,90,.45),0 18px 60px rgba(138,53,255,.35),0 0 44px rgba(255,209,90,.16)}
+.ny-board::before{content:"";position:absolute;inset:3px;border-radius:16px;border:4px dotted #ffe9a3;opacity:.85;pointer-events:none}
+main>.ny-board+section{margin-top:30px}
+.ny-head{display:flex;align-items:center;gap:14px;min-width:0}
+.ny-head img{height:54px;width:auto;flex:none}
+.ny-head b{display:flex;flex-direction:column;font-weight:400;line-height:1.1}
+.ny-k{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#39d5ff}
+.ny-k::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#ffd15a;box-shadow:0 0 8px #ffd15a}
+.ny-t{font:400 25px "Bungee",var(--sans);color:#fff;text-shadow:2px 2px 0 #6a1fd0}
+.ny-t em,.ny-happy em{font-style:normal;color:#ffd15a}
+.ny-clock{display:flex;align-items:flex-start;gap:10px}
+.ny-u{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ny-fs{display:flex;gap:4px;perspective:300px}
+.ny-f{position:relative;width:46px;height:66px;border-radius:8px;display:grid;place-items:center;overflow:hidden;font:400 50px/1 "Anton",var(--sans);font-variant-numeric:tabular-nums;color:#fff6d6;
+  background:linear-gradient(#2c2740 0 49%,#06050c 49% 52%,#1d1930 52%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.6),0 4px 0 #050409,0 0 16px var(--u,transparent)}
+.ny-f.flip{animation:ny-flip .34s ease-out}
+@keyframes ny-flip{0%{transform:rotateX(-78deg)}60%{transform:rotateX(10deg)}100%{transform:none}}
+.ny-u small{font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--u)}
+.ny-u[data-u=d]{--u:#b06bff}.ny-u[data-u=h]{--u:#39d5ff}.ny-u[data-u=m]{--u:#ff8a2b}.ny-u[data-u=s]{--u:#ffd15a}
+.ny-clock>i{width:8px;height:66px;background:radial-gradient(circle,#ffd15a 0 3.5px,transparent 4px) 50% 34%/8px 8px no-repeat,radial-gradient(circle,#ffd15a 0 3.5px,transparent 4px) 50% 66%/8px 8px no-repeat}
+.ny-happy{display:none;margin:0;font:400 44px/1.05 "Bungee",var(--sans);color:#fff;text-align:center;text-shadow:3px 3px 0 #6a1fd0,0 0 26px rgba(255,209,90,.5)}
+.ny-from{display:none;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#ffe9a3}
+.ny-done .ny-clock,.ny-done .ny-head b{display:none}
+.ny-done .ny-happy,.ny-done .ny-from{display:block}
+.ny-done .ny-head{order:2;gap:10px}
+.ny-board button{position:absolute;right:22px;bottom:-15px;height:30px;padding:0 14px;border-radius:999px;border:2px solid #ffd15a;background:#0c0a1a;color:#fff;font-weight:700;font-size:12.5px;white-space:nowrap}
+.ny-board button::before{content:"";position:absolute;inset:-9px -4px}
+
+/* Slim board for every page that is not the home page. */
+.newyear body:not([data-page=home]) main{padding-top:34px}
+.ny-slim{margin:0 0 30px;padding:9px 20px 13px;gap:6px 20px;border-radius:16px}
+.ny-slim::before{border-width:3px;border-radius:12px;inset:2px}
+.ny-slim .ny-head img{height:30px}
+.ny-slim .ny-k{display:none}
+.ny-slim .ny-t{font-size:16px}
+.ny-slim .ny-clock{gap:6px}
+.ny-slim .ny-u{flex-direction:row;align-items:flex-end;gap:4px}
+.ny-slim .ny-fs{gap:2px}
+.ny-slim .ny-f{width:22px;height:32px;border-radius:5px;font-size:23px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #050409}
+.ny-slim .ny-u small{font-size:10px;letter-spacing:.06em;width:1ch;overflow:hidden;white-space:nowrap}
+.ny-slim .ny-clock>i{display:none}
+.ny-slim .ny-happy{font-size:22px}
+.ny-slim.ny-board button{height:26px;bottom:-14px;font-size:12px}
+
+/* Marquee frame and party hat on the home screen. */
+.ny-hold{position:relative;isolation:isolate}
+.ny-frame{position:absolute;left:-9px;right:-9px;top:-9px;z-index:-1}
+.ny-frame::before{content:"";display:block;padding-top:calc(56.25% + 7.9px);border-radius:26px;background:linear-gradient(135deg,#ffe9a3,#b8801c 38%,#fff3c4 55%,#a86a00 78%,#ffd15a);box-shadow:0 24px 70px rgba(255,209,90,.26)}
+.ny-frame::after{content:"";position:absolute;inset:1px;border-radius:25px;border:6px dotted #fffbe6}
+.newyear .ny-hold .screen{box-shadow:none;border-color:#0b0a14}
+.ny-hat{position:absolute;width:52px;left:14px;top:-50px;transform:rotate(-14deg);pointer-events:none}
+.ny-hat svg{display:block;width:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.newyear body.hs1 :is(.shelf-head,.arcade) h2{text-shadow:3px 3px 0 #a86a00,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+
+/* Footer: the city, the ball and the year. */
+.ny-scene{margin-top:34px;pointer-events:none}
+.ny-scene svg{display:block;width:100%;height:210px}
+.ny-scene+footer{margin-top:0;border-top:0;background:linear-gradient(#0b0c22,#06050f)}
+.ny-year{font:400 19px "Bungee",var(--sans);fill:#ffd15a;opacity:.3}
+.ny-done .ny-year{opacity:1;filter:drop-shadow(0 0 5px #ffd15a)}
+.ny-ball{transform:translateY(calc(var(--ny-drop,0)*58px))}
+.ny-move .ny-ball{transition:transform 1s linear}
+.ny-tw{opacity:.75}
+
+@media (max-width:900px){
+  .ny-big{gap:10px 20px;padding:14px 16px 20px}
+  .ny-big .ny-head img{height:40px}.ny-big .ny-t{font-size:19px}
+  .ny-big .ny-f{width:36px;height:54px;font-size:40px}.ny-big .ny-clock>i{height:54px}.ny-big .ny-clock{gap:7px}
+}
+@media (max-width:700px){
+  .ny-scene svg{height:170px}
+  .ny-big{flex-direction:column;margin-top:40px;padding:11px 10px 19px;gap:8px}
+  .ny-big .ny-head{gap:9px}.ny-big .ny-head img{height:26px}.ny-big .ny-head b{flex-direction:row;align-items:center}.ny-big .ny-k{display:none}.ny-big .ny-t{font-size:15px}
+  .ny-big .ny-clock{gap:5px}.ny-big .ny-fs{gap:3px}
+  .ny-big .ny-f{width:31px;height:44px;border-radius:6px;font-size:33px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #050409}
+  .ny-big .ny-clock>i{width:6px;height:44px}
+  .ny-big .ny-u{gap:4px}.ny-big .ny-u small{font-size:9.5px;letter-spacing:.12em}
+  .ny-big .ny-happy{font-size:27px}
+  main>.ny-big+section{margin-top:26px}
+  .ny-slim{flex-wrap:wrap;padding:8px 10px 15px}
+  .ny-slim .ny-t{font-size:14px}.ny-slim .ny-head img{height:24px}.ny-slim .ny-head{gap:8px}
+  .ny-hat{width:44px;top:-42px}
+}

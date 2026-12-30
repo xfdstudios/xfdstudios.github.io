@@ -1,4 +1,4 @@
-/* XFD Christmas look. revamp.js loads it only from December 1 to 31 (visitor's clock), so it
+/* XFD Christmas look. revamp.js loads it only from December 1 to 25 (visitor's clock), so it
    switches itself off. Preview any time with ?christmas=on, hide it with ?christmas=off.
    Tribute and homage stories are left plain. Snow and lights stop with the "Stop the snow" button,
    and never move for people whose device asks for less motion. */

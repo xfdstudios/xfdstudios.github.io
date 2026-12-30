@@ -598,6 +598,9 @@ document.addEventListener("click", e => { const a = e.target.closest('a[href="#t
   if(active !== "all"){ active = "all"; document.body.dataset.world = "all"; document.title = HOME_TITLE; render(); }
   history.pushState(null, "", "./" + (hash === "#top" ? "" : hash)); goSpot(hash); setTimeout(() => goSpot(hash), 350); });
 
-/* Christmas look: December 1 to 31 by itself; ?christmas=on or ?christmas=off to check it. */
-(() => { const q = new URLSearchParams(location.search).get("christmas");
-  if(q === "on" || (q !== "off" && new Date().getMonth() === 11)){ const s = document.createElement("script"); s.src = "christmas.js?v=1"; document.head.append(s); } })();
+/* Seasonal looks by the visitor's clock: Christmas December 1 to 25, New Year December 26 to January 4.
+   ?christmas=on|off and ?newyears=on|off to check them. Only one of the two is ever loaded. */
+(() => { const p = new URLSearchParams(location.search), x = p.get("christmas"), n = p.get("newyears"), d = new Date(), m = d.getMonth(), day = d.getDate();
+  const look = n === "on" ? "newyears" : x === "on" ? "christmas"
+    : (m === 11 && day >= 26) || (m === 0 && day <= 4) ? (n !== "off" && "newyears") : m === 11 ? (x !== "off" && "christmas") : "";
+  if(look){ const s = document.createElement("script"); s.src = look + ".js?v=1"; document.head.append(s); } })();
